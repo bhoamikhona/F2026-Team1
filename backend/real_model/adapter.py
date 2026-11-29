@@ -11,6 +11,7 @@ from PIL import Image
 
 from .calibration import (
     PROJECT_ROOT,
+    CONDITIONS,
     calibrate_logit,
     classify_probability,
     load_frozen_settings,
@@ -58,11 +59,13 @@ class RealModelAdapter:
 
         self.model = model.eval()
         self.transform = get_validation_transform()
+        self.deployment = deployment
         self.settings = settings
         self.checkpoint_path = checkpoint_path
 
     def prepare_image(self, image):
         """Convert a preprocessed 512x512 BGR image to model input."""
+
         if not isinstance(image, np.ndarray):
             raise TypeError("Expected a NumPy BGR image")
 
@@ -79,6 +82,7 @@ class RealModelAdapter:
 
     def predict_logits(self, image):
         """Return uncalibrated logits for both conditions."""
+
         batch = self.prepare_image(image)
 
         with torch.inference_mode():
@@ -94,12 +98,19 @@ class RealModelAdapter:
 
         return logits
 
-    def predict(self, image):
-        """Return full-precision calibrated scores and decisions."""
-        logits = self.predict_logits(image)
+    def calibrate_predictions(self, logits):
+        """Apply frozen calibration to previously computed logits."""
+
+        if set(logits) != set(CONDITIONS):
+            raise ValueError("Expected logits for both conditions")
+
+        if not all(math.isfinite(value) for value in logits.values()):
+            raise ValueError("Non-finite model output")
+
         results = {}
 
-        for condition, raw_logit in logits.items():
+        for condition in CONDITIONS:
+            raw_logit = float(logits[condition])
             settings = self.settings[condition]
             probability = calibrate_logit(raw_logit, settings)
 
@@ -115,3 +126,10 @@ class RealModelAdapter:
             }
 
         return results
+
+    def predict(self, image):
+        """Return full-precision calibrated scores and decisions."""
+
+        logits = self.predict_logits(image)
+
+        return self.calibrate_predictions(logits)

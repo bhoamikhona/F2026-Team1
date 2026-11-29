@@ -1,12 +1,14 @@
 """Model identity and provenance for SCRUM-107."""
 
 import csv
+import hashlib
 
 from .calibration import (
     PROJECT_ROOT,
     CONDITIONS,
-    load_frozen_settings,
+    SETTINGS_PATH,
 )
+
 
 # Proposed real-model version ID, subject to Anel's review.
 MODEL_VERSION = "shared-resnet50-seed42-task12-v1"
@@ -20,9 +22,17 @@ EXPECTED_TRAINING_COMMIT = (
 )
 
 
-def load_model_metadata():
-    """Validate and return the approved model's recorded provenance."""
-    deployment, settings = load_frozen_settings()
+def calibration_file_sha256():
+    """Return the SHA-256 of LF-normalized calibration file bytes."""
+
+    content = SETTINGS_PATH.read_bytes()
+    content = content.replace(b"\r\n", b"\n")
+
+    return hashlib.sha256(content).hexdigest()
+
+
+def load_model_metadata(deployment, settings):
+    """Return provenance using the adapter's validated settings."""
 
     with TRAINING_RESULTS_PATH.open(
         newline="", encoding="utf-8"
@@ -37,7 +47,9 @@ def load_model_metadata():
     ]
 
     if len(matches) != 1:
-        raise ValueError("Expected exactly one seed-42 training record")
+        raise ValueError(
+            "Expected exactly one seed-42 training record"
+        )
 
     record = matches[0]
     expected_hash = settings["cataract"]["checkpoint_sha256"]
@@ -66,5 +78,14 @@ def load_model_metadata():
             for condition in CONDITIONS
         },
         "calibration_method": "platt",
+        "calibration_file_sha256": calibration_file_sha256(),
+        "calibration_hash_representation": "LF-normalized bytes",
+        "platt_coefficients": {
+            condition: {
+                "scale": settings[condition]["scale"],
+                "offset": settings[condition]["offset"],
+            }
+            for condition in CONDITIONS
+        },
         "is_mock": False,
     }

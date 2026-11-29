@@ -16,7 +16,7 @@ def load_frozen_settings():
     with SETTINGS_PATH.open(encoding="utf-8") as file:
         document = json.load(file)
 
-    if document.get("status") != "frozen" and document.get("frozen") is not True:
+    if document.get("status") != "frozen" or document.get("frozen") is not True:
         raise ValueError("Calibration settings are not frozen")
 
     deployment = document["deployment"]
@@ -48,7 +48,7 @@ def load_frozen_settings():
             raise ValueError("Platt scale must be positive")
         if not 0 <= row["threshold"] <= 1:
             raise ValueError("Invalid referral threshold")
-        if row["uncertain_margin"] < 0:
+        if not 0 <= row["uncertain_margin"] <= 1:
             raise ValueError("Invalid uncertainty margin")
 
         selected[disease] = row
