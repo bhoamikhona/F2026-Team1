@@ -20,7 +20,7 @@ function ConditionDetail({ item, isExample = false }) {
           <p
             className={`condition-detail__value condition-detail__value--${result}`}
           >
-            {calibrated_score.toFixed(2)}
+            {calibrated_score.toFixed(isExample ? 2 : 6)}
           </p>
           <Meter
             value={calibrated_score}
@@ -35,7 +35,7 @@ function ConditionDetail({ item, isExample = false }) {
           <p className="condition-detail__threshold">
             <span className="label-mono">Threshold</span>
             <span className="mono-meta">
-              {threshold.toFixed(2)}
+              {threshold.toFixed(isExample ? 2 : 6)}
               {isExample && " (example)"}
             </span>
           </p>

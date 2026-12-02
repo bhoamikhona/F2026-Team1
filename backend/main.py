@@ -789,7 +789,7 @@ def current_model(
     conn: PgDb,
     user: PostgresCurrentUser,
 ):
-    """Retrieve the current mock model metadata."""
+    """Retrieve the currently configured model metadata."""
 
     return service.model_version(conn)
 
