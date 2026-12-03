@@ -1,6 +1,5 @@
 """ONNX screening runtime, adapted from Anel's dual-onnx-render-test.
-
-Uses Shridhi's frozen Platt calibration and the exported seed-42 model.
+Uses Negar's frozen Platt calibration (Task 12, SCRUM-45/56) and the exported seed-42 model.
 Only a single runtime session is loaded per process. No PyTorch is imported.
 """
 import hashlib
