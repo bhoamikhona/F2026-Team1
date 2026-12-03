@@ -124,7 +124,7 @@ app = FastAPI(
     description=(
         "Backend for the DUAL ocular disease screening tool. "
         "DUAL supports screening triage, not diagnosis. "
-        "Current inference scores come from a MOCK model."
+        "Inference supports both mock and ONNX models."
     ),
 )
 
