@@ -340,3 +340,54 @@ def test_internal_statistical_analysis_evidence(
     assert analysis["bootstrap_replicates"] == 2000
     assert analysis["per_seed_rows"] == 12
     assert analysis["summary_rows"] == 4
+
+
+
+ONNX_EVIDENCE_REF = "b367fc2"
+
+
+def test_onnx_evidence(approved_metadata):
+    report = verifier.verify_onnx_evidence(
+        approved_metadata,
+        ref=ONNX_EVIDENCE_REF,
+    )
+    assert report["images"] == 1024
+
+
+def test_onnx_cataract_discrepancy(approved_metadata):
+    report = verifier.verify_onnx_evidence(
+        approved_metadata,
+        ref=ONNX_EVIDENCE_REF,
+    )
+    assert report["conditions"]["cataract"]["classification_changes"] == 1
+    assert report["conditions"]["cataract"]["positive_referral_changes"] == 0
+
+
+def test_onnx_glaucoma_agreement(approved_metadata):
+    report = verifier.verify_onnx_evidence(
+        approved_metadata,
+        ref=ONNX_EVIDENCE_REF,
+    )
+    assert report["conditions"]["glaucoma"]["classification_changes"] == 0
+    assert report["conditions"]["glaucoma"]["referral_changes"] == 0
+
+
+def test_onnx_calibration_mismatch(approved_metadata):
+    metadata = dict(approved_metadata)
+    metadata["calibration_file_sha256"] = "0" * 64
+
+    with pytest.raises(ValueError, match="ONNX source calibration"):
+        verifier.verify_onnx_evidence(
+            metadata,
+            ref=ONNX_EVIDENCE_REF,
+        )
+
+
+def test_onnx_model_hash_mismatch(approved_metadata, monkeypatch):
+    monkeypatch.setattr(verifier, "ONNX_SHA256", "0" * 64)
+
+    with pytest.raises(ValueError, match="ONNX source model fingerprint"):
+        verifier.verify_onnx_evidence(
+            approved_metadata,
+            ref=ONNX_EVIDENCE_REF,
+        )

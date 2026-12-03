@@ -397,3 +397,72 @@ provenance verification mechanism for SCRUM-108.
 Full application screen testing and results commit
 tagging remain separate responsibilities under SCRUM-109
 and SCRUM-110, respectively.
+
+
+## ONNX Integration Verification
+
+Following Scrum Master feedback, SCRUM-108 verifies the
+connection between existing PyTorch evaluation evidence
+and the ONNX application implementation.
+
+### Verified ONNX evidence
+
+- Source commit: b367fc2 (PR #121).
+- Model version: shared-resnet50-seed42-task12-onnx-v1.
+- ONNX SHA-256:
+  45b03285b61dda12eb02091dd1ae51c58012dd2e4305e4035d924976dc092d5e.
+- Frozen calibration SHA-256:
+  d1d97e58e25d32892527db0ad459a7b9d555391e5abda924ff33f1700f14db71.
+
+The verifier reads source constants without importing
+or executing the ONNX runtime. It checks the frozen
+calibration file and existing validation report.
+
+### Existing ONNX validation findings
+
+| Measure | Cataract | Glaucoma |
+|---|---:|---:|
+| Validation eyes | 1024 | 1024 |
+| Classification agreement | 99.90% | 100% |
+| Classification changes | 1 | 0 |
+| Referral changes | 1 | 0 |
+| Disease-positive referral changes | 0 | 0 |
+
+Of the 1024 preprocessing hashes, 744 matched and 280
+differed.
+
+One negative cataract case (987_left.jpg) changed from
+uncertain to no concern. The discrepancy cannot be
+attributed solely to ONNX conversion because preprocessing
+also differed.
+
+These checks verify existing evidence and declared
+fingerprints. They do not independently verify the ONNX
+binary or establish numerical equivalence.
+
+### Reproduction before PR #121 is merged
+
+    python -B scripts/verify_evaluation_integration.py --onnx-ref b367fc2
+
+Optional application metadata comparison:
+
+    python -B scripts/verify_evaluation_integration.py --onnx-ref b367fc2 --application-metadata "$HOME/Downloads/eyeq_live_model_metadata.json"
+
+After PR #121 is merged and the working branch is updated,
+the verifier can read ONNX evidence directly from the
+working tree without the --onnx-ref argument.
+
+### Updated regression verification
+
+- Evaluation integration tests: 37 passed.
+- Existing regression tests: 46 passed.
+- Combined result: 83 passed in 5.27 seconds.
+- Existing evaluation artifacts verified: 19.
+- Training, inference and evaluation reruns: none.
+- Existing teammate files modified: none.
+
+### Merge dependency
+
+SCRUM-108 targets main as confirmed by the Scrum Master.
+PR #121 must be merged first. Final verification against
+the merged ONNX implementation remains pending.

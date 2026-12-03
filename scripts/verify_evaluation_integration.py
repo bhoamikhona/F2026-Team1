@@ -9,6 +9,7 @@ modify evaluation artifacts, or connect to the production database.
 """
 
 import argparse
+import ast
 import hashlib
 import json
 import subprocess
@@ -311,6 +312,101 @@ def verify_external(metadata, internal):
     return manifest
 
 
+
+def verify_onnx_evidence(metadata, ref=None):
+    """Verify existing ONNX evidence without executing the runtime."""
+    def read_evidence(path):
+        if ref is None:
+            return (ROOT / path).read_bytes()
+        return subprocess.run(
+            ["git", "show", f"{ref}:{path}"],
+            cwd=ROOT,
+            capture_output=True,
+            check=True,
+        ).stdout
+
+    tree = ast.parse(
+        read_evidence("backend/onnx_model.py").decode("utf-8")
+    )
+
+    constants = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id in (
+                    "VERSION", "MODEL_SHA256", "SETTINGS_SHA256"
+                ):
+                    constants[target.id] = ast.literal_eval(node.value)
+
+    require(
+        constants.get("VERSION") == ONNX_VERSION,
+        "ONNX source version mismatch",
+    )
+    require(
+        constants.get("MODEL_SHA256") == ONNX_SHA256,
+        "ONNX source model fingerprint mismatch",
+    )
+    require(
+        constants.get("SETTINGS_SHA256")
+        == metadata["calibration_file_sha256"],
+        "ONNX source calibration fingerprint mismatch",
+    )
+
+    settings = read_evidence(
+        "backend/model_artifacts/frozen_settings.json"
+    )
+    digest = hashlib.sha256(
+        settings.replace(b"\\r\\n", b"\\n")
+    ).hexdigest()
+
+    require(
+        digest == metadata["calibration_file_sha256"],
+        "ONNX frozen calibration file mismatch",
+    )
+
+    report = json.loads(
+        read_evidence("documents/onnx/validation-report.json")
+    )
+
+    require(
+        report["images"] == 1024,
+        "Unexpected ONNX validation population",
+    )
+    require(
+        report["preprocessed_hashes"] == {
+            "matched": 744,
+            "different": 280,
+            "unavailable": 0,
+        },
+        "Unexpected ONNX preprocessing comparison",
+    )
+
+    for condition, expected_changes in (
+        ("cataract", 1), ("glaucoma", 0)
+    ):
+        result = report["conditions"][condition]
+        require(
+            result["classification_changes"] == expected_changes
+            and result["referral_changes"] == expected_changes
+            and result["positive_classification_changes"] == 0
+            and result["positive_referral_changes"] == 0,
+            f"Unexpected ONNX validation results: {condition}",
+        )
+
+    changes = report["classification_changes"]
+    require(
+        len(changes) == 1
+        and changes[0]["filename"] == "987_left.jpg"
+        and changes[0]["condition"] == "cataract"
+        and changes[0]["label"] == 0
+        and changes[0]["frozen_result"] == "uncertain"
+        and changes[0]["onnx_result"] == "no_concern",
+        "Unexpected ONNX classification discrepancy",
+    )
+
+    return report
+
+
 def verify_application(application, metadata):
     """Compare supplied ONNX metadata with approved provenance."""
     require(
@@ -370,6 +466,14 @@ def main():
         help="Existing JSON response from the application's model endpoint",
     )
 
+    parser.add_argument(
+        "--onnx-ref",
+        help=(
+            "Optional Git ref containing ONNX evidence "
+            "before integration into the working branch"
+        ),
+    )
+
     args = parser.parse_args()
 
     try:
@@ -415,6 +519,22 @@ def main():
             f"       Execution commit: "
             f"{EXTERNAL_EXECUTION_COMMIT}"
         )
+
+        report = verify_onnx_evidence(
+            metadata,
+            ref=args.onnx_ref,
+        )
+
+        print("[PASS] ONNX source and calibration provenance")
+        print("[PASS] Existing ONNX validation report")
+        print(f"       Validation eyes: {report['images']}")
+        print(f"       Evidence source: {args.onnx_ref or 'working tree'}")
+        print("       Cataract classification agreement: 99.90%")
+        print("       Glaucoma classification agreement: 100%")
+        print("       Disease-positive referral changes: 0")
+        print("       Preprocessing hashes matched: 744/1024")
+        print("       One negative cataract case changed classification")
+        print("       No numerical equivalence claim is made")
 
         if args.application_metadata is not None:
             application = read_json(
