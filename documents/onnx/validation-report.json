@@ -1,0 +1,37 @@
+{
+  "images": 1024,
+  "preprocessed_hashes": {
+    "matched": 744,
+    "different": 280,
+    "unavailable": 0
+  },
+  "conditions": {
+    "cataract": {
+      "max_logit_error": 0.025227665901184082,
+      "max_probability_error": 0.0007610996069376541,
+      "classification_changes": 1,
+      "referral_changes": 1,
+      "positive_classification_changes": 0,
+      "positive_referral_changes": 0
+    },
+    "glaucoma": {
+      "max_logit_error": 0.028141021728515625,
+      "max_probability_error": 0.0006260005216431053,
+      "classification_changes": 0,
+      "referral_changes": 0,
+      "positive_classification_changes": 0,
+      "positive_referral_changes": 0
+    }
+  },
+  "classification_changes": [
+    {
+      "filename": "987_left.jpg",
+      "condition": "cataract",
+      "label": 0,
+      "frozen_probability": 0.01567177968268741,
+      "onnx_probability": 0.015413349802258117,
+      "frozen_result": "uncertain",
+      "onnx_result": "no_concern"
+    }
+  ]
+}

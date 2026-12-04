@@ -34,3 +34,6 @@ backend/storage/
 # Task 16 full-resolution generated glaucoma heatmaps (shared via Drive)
 results/task16/origa_glaucoma_heatmaps/
 results/task16/drishti_glaucoma_heatmaps/
+
+# Local ONNX model artifact: distribute via a verified release, not the source tree.
+backend/model_artifacts/*.onnx
