@@ -348,9 +348,10 @@ def _screening_block(pdf, screening, with_images):
         cells = (
             condition["condition"].capitalize(),
             LABELS[condition["result"]],
-            f"{condition['calibrated_score']:.2f}",
+            f"{condition['calibrated_score']:.6f}",
             f"{condition['raw_score']:.2f}",
-            f"{condition['threshold']:.2f} (example)",
+            (f"{condition['threshold']:.2f} (example)" if screening["model_version"]["is_mock"]
+             else f"{condition['threshold']:.6f}"),
         )
 
         _table_row(

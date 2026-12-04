@@ -19,6 +19,8 @@ from fastapi import HTTPException
 from . import db
 from .schemas import age_from_birth_date
 from . import mock_model as model
+
+
 from .results import (
     condition_result,
     flag_reason,
@@ -211,8 +213,16 @@ def cleanup_storage_objects(objects):
 
 # ---------- Model Versions ----------
 
+
+def inference_mode():
+    mode = os.environ.get("DUAL_MODEL_MODE", "mock").strip().lower()
+    if mode not in ("mock", "onnx"):
+        raise RuntimeError("DUAL_MODEL_MODE must be mock or onnx")
+    return mode
+
+
 def ensure_model_version(conn):
-    """Insert mock model metadata if it does not exist."""
+    """Register mock metadata and, when enabled, the verified ONNX model."""
 
     conn.execute(
         """
@@ -237,9 +247,37 @@ def ensure_model_version(conn):
         ),
     )
 
+    if inference_mode() == "onnx":
+        from . import onnx_model
 
-def model_version(conn, version_id=model.VERSION):
-    """Retrieve model metadata from PostgreSQL."""
+        info = onnx_model.metadata()
+        onnx_model.get_runtime()  # fail startup instead of silently using mock predictions
+        conn.execute(
+            """
+            INSERT INTO model_versions (
+                id, thresholds, uncertain_margin, commit_hash, is_mock, released_at,
+                uncertain_margins, provenance
+            ) VALUES (%s, %s, %s, %s, 0, %s, %s, %s)
+            ON CONFLICT (id) DO NOTHING
+            """,
+            (info["id"], json.dumps(info["thresholds"]), max(info["uncertain_margins"].values()),
+             None, db.now(), json.dumps(info["uncertain_margins"]), json.dumps(info["provenance"])),
+        )
+        stored = model_version(conn, info["id"])
+        if (stored["is_mock"] or stored["thresholds"] != info["thresholds"]
+                or stored["uncertain_margins"] != info["uncertain_margins"]
+                or stored["provenance"] != info["provenance"]):
+            raise RuntimeError("ONNX model metadata conflicts with the registered version")
+
+
+def model_version(conn, version_id=None):
+    """Retrieve current or historical model metadata from PostgreSQL."""
+    if version_id is None:
+        if inference_mode() == "onnx":
+            from .onnx_model import VERSION
+            version_id = VERSION
+        else:
+            version_id = model.VERSION
 
     row = conn.execute(
         """
@@ -264,7 +302,11 @@ def model_version(conn, version_id=model.VERSION):
     return {
         "id": row["id"],
         "thresholds": thresholds,
+        # Scalar is retained for backward compatibility; ONNX uses per-disease margins.
         "uncertain_margin": row["uncertain_margin"],
+        "uncertain_margins": (json.loads(row["uncertain_margins"]) if row.get("uncertain_margins")
+                              else {c: row["uncertain_margin"] for c in thresholds}),
+        "provenance": json.loads(row["provenance"]) if row.get("provenance") else None,
         "commit": row["commit_hash"],
         "is_mock": bool(row["is_mock"]),
         "released_at": row["released_at"],
@@ -814,7 +856,7 @@ def create_screening(
     skip_reason=None,
     created_at=None,
 ):
-    """Create a skipped screening or run mock inference."""
+    """Create a skipped screening or run configured model inference."""
 
     get_patient(conn, patient_id)
 
@@ -924,57 +966,74 @@ def create_screening(
 
     version = model_version(conn)
 
-    original_bytes = storage_download(
-        "fundus-images",
-        image["stored_path"],
-    )
+    if not version["is_mock"]:
+        from . import onnx_model
 
-    photo = cv2.imdecode(
-        np.frombuffer(
-            original_bytes,
-            dtype=np.uint8,
-        ),
-        cv2.IMREAD_COLOR,
-    )
-
-    if photo is None:
-        raise HTTPException(
-            422,
-            "Stored image could not be decoded",
+        processed_bytes = storage_download("processed-images", f"{image_id}_512.jpg")
+        photo = cv2.imdecode(np.frombuffer(processed_bytes, dtype=np.uint8), cv2.IMREAD_COLOR)
+        if photo is None or photo.shape != (512, 512, 3):
+            raise HTTPException(422, "Stored processed image must be 512x512")
+        try:
+            predictions, heatmaps = onnx_model.get_runtime().screen(photo)
+        except Exception as exc:
+            logger.exception("ONNX screening failed")
+            raise HTTPException(500, "Model inference failed") from exc
+        scored = [(c, predictions[c]["raw_score"], predictions[c]["calibrated_score"],
+                   predictions[c]["result"]) for c in onnx_model.CONDITIONS]
+    else:
+        original_bytes = storage_download(
+            "fundus-images",
+            image["stored_path"],
         )
 
-    photo = cv2.resize(
-        crop_fundus(photo),
-        (TARGET_SIZE, TARGET_SIZE),
-        interpolation=cv2.INTER_AREA,
-    )
-
-    raw_scores = model.predict(photo)
-    scored = []
-
-    for condition in model.CONDITIONS:
-        calibrated = round(
-            model.calibrate(
-                condition,
-                raw_scores[condition],
+        photo = cv2.imdecode(
+            np.frombuffer(
+                original_bytes,
+                dtype=np.uint8,
             ),
-            3,
+            cv2.IMREAD_COLOR,
         )
 
-        result = condition_result(
-            calibrated,
-            version["thresholds"][condition],
-            version["uncertain_margin"],
-        )
-
-        scored.append(
-            (
-                condition,
-                raw_scores[condition],
-                calibrated,
-                result,
+        if photo is None:
+            raise HTTPException(
+                422,
+                "Stored image could not be decoded",
             )
+
+        photo = cv2.resize(
+            crop_fundus(photo),
+            (TARGET_SIZE, TARGET_SIZE),
+            interpolation=cv2.INTER_AREA,
         )
+
+        raw_scores = model.predict(photo)
+        scored = []
+
+        for condition in model.CONDITIONS:
+            calibrated = round(
+                model.calibrate(
+                    condition,
+                    raw_scores[condition],
+                ),
+                3,
+            )
+
+            result = condition_result(
+                calibrated,
+                version["thresholds"][condition],
+                version["uncertain_margin"],
+            )
+
+            scored.append(
+                (
+                    condition,
+                    raw_scores[condition],
+                    calibrated,
+                    result,
+                )
+            )
+
+        heatmaps = {c: model.heatmap(photo, c) for c in model.CONDITIONS}
 
     # Track attempted heatmap uploads so that they
     # can be cleaned up if processing fails.
@@ -1034,6 +1093,11 @@ def create_screening(
                 ),
             ).fetchone()
 
+            picture = heatmaps[condition]
+            if picture is None:
+                # Do not fabricate a heatmap when the model has no valid activation.
+                continue
+
             heatmap_id = db.next_id_postgres(
                 conn,
                 "heatmaps",
@@ -1041,13 +1105,7 @@ def create_screening(
                 4,
             )
 
-            heatmap_encoded = cv2.imencode(
-                ".jpg",
-                model.heatmap(
-                    photo,
-                    condition,
-                ),
-            )
+            heatmap_encoded = cv2.imencode(".jpg", picture)
 
             if not heatmap_encoded[0]:
                 raise HTTPException(

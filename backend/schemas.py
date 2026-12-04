@@ -151,6 +151,8 @@ class ModelVersion(BaseModel):
     id: str = Field(examples=["v0-mock"])
     thresholds: dict[str, float]
     uncertain_margin: float
+    uncertain_margins: Optional[dict[str, float]] = None
+    provenance: Optional[dict] = None
     commit: Optional[str] = Field(
         description="Set by Task 19; never show a made-up hash"
     )

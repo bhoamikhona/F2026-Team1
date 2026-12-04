@@ -19,14 +19,13 @@ def condition_result(score, threshold, margin):
 def flag_reason(score, threshold, result):
     """One plain sentence for the Screening record ("why flagged").
 
-    The score keeps all 3 decimals, so the sentence never rounds it differently
-    from the number stored next to it.
+    Display enough precision to distinguish the frozen decision boundaries.
     """
     if result == "uncertain":
-        return f"Score {score:.3f} is too close to the threshold {threshold:.2f} to call, so refer."
+        return f"Score {score:.8f} is too close to the threshold {threshold:.8f} to call, so refer."
     if result == "refer":
-        return f"Score {score:.3f} is at or above the threshold {threshold:.2f}."
-    return f"Score {score:.3f} is below the threshold {threshold:.2f}."
+        return f"Score {score:.8f} is at or above the threshold {threshold:.8f}."
+    return f"Score {score:.8f} is below the threshold {threshold:.8f}."
 
 
 def overall_result(results):

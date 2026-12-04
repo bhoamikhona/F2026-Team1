@@ -134,7 +134,7 @@ function Record() {
             <HeatmapTile
               key={item.condition}
               title={`${CONDITION_LABELS[item.condition]} heatmap`}
-              description={INFLUENCE[item.result]}
+              description={item.heatmap_url ? INFLUENCE[item.result] : "Heatmap unavailable for this result."}
               result={item.result}
               resultLabel={RESULT_LABELS[item.result]}
               imageUrl={assetUrl(item.heatmap_url)}
