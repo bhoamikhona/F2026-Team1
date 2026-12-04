@@ -2,12 +2,39 @@
 
 The API the frontend calls, built with FastAPI.
 
-The model is currently a stand-in. `mock_model.py` returns made-up scores
+The default model is a stand-in. `mock_model.py` returns made-up scores
 (the same photo always gets the same scores) and heatmaps marked "MOCK".
 Login, patients, uploads, the photo quality check, screenings, history,
 the clinician dashboard and PDF exports are real. When the trained model
 is ready, the model implementation will be replaced while preserving the
 existing API contract.
+
+## ONNX inference (opt-in)
+
+The existing mock mode is the default, including on Render. To enable the
+real seed-42 ONNX model, first install `requirements-onnx.txt`, copy the approved
+`dual_seed42.onnx` to `backend/model_artifacts/`, and apply
+`database/migrations/003_onnx_model_metadata.sql` to a **separate test database**.
+Use a separate test Storage project as well. Set `DUAL_MODEL_MODE=onnx`,
+`ORT_THREADS=1`, and optionally `DUAL_ONNX_MODEL_PATH` to an alternative model
+path. The runtime verifies both artifact and calibration hashes at startup.
+The original mock records and API fields are preserved. For ONNX, use
+`uncertain_margins` rather than the legacy scalar `uncertain_margin` (which
+contains the maximum margin only for compatibility). The raw score is a logit.
+Missing or invalid CAMs have null heatmap URLs, never fabricated overlays.
+
+Run `python -m pytest tests/test_onnx_model.py tests/test_results.py -q` for
+unit checks. They do not require credentials or real model weights. Then run a
+real inference smoke test and compare the approved validation dataset results
+before deployment. The existing API tests read DATABASE_URL directly; set it
+explicitly to an isolated test database and use mock mode for the legacy suite.
+Do not run the production seed script in ONNX mode. Do not switch production
+until the real-model API, PDF, storage, and end-to-end tests have passed and
+model parity (including the reported borderline discrepancy) is documented.
+
+The ONNX export is not committed to Git; publish the approved hash-verified
+artifact via the team's release mechanism and provision it in the Cloud Run
+build. Keep PyTorch training dependencies out of the serving environment.
 
 ## Run it
 

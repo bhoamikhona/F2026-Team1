@@ -55,6 +55,8 @@ CREATE TABLE public.model_versions (
     id TEXT PRIMARY KEY,
     thresholds TEXT NOT NULL,
     uncertain_margin DOUBLE PRECISION NOT NULL,
+    uncertain_margins TEXT,
+    provenance TEXT,
     commit_hash TEXT,
     is_mock INTEGER NOT NULL,
     released_at TEXT NOT NULL
