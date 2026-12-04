@@ -18,6 +18,7 @@ The following isolated files were introduced:
 - `scripts/verify_evaluation_integration.py`
 - `tests/test_evaluation_integration.py`
 - `documents/evaluation/evaluation_integration.md`
+- `.gitattributes`
 
 The verification script reuses the approved SCRUM-107 components:
 
@@ -25,7 +26,7 @@ The verification script reuses the approved SCRUM-107 components:
 - `backend/real_model/metadata.py`
 
 No existing model, evaluation, backend, frontend, database,
-or calibration files were modified.
+or calibration files were modified by SCRUM-108.
 
 ## 3. Model and Calibration Provenance
 
@@ -192,7 +193,8 @@ tokens must not be included in project artifacts.
 ## 7. Reproduction Instructions
 
 Run the verification from the repository root using
-a checkout containing the referenced Git commits.
+a checkout containing the referenced Git commits and
+the merged ONNX implementation from PR #121.
 
 ### Verify existing evaluation evidence
 
@@ -201,7 +203,8 @@ python -B scripts/verify_evaluation_integration.py
 ```
 
 This verifies the existing training, calibration, internal
-evaluation, and external evaluation evidence.
+evaluation, internal statistical analysis, external evaluation,
+and ONNX validation evidence.
 
 Application metadata comparison remains pending when
 no application response is supplied.
@@ -225,9 +228,50 @@ requirement fails.
 Neither command performs model inference, training,
 metric recomputation, or database writes.
 
+### Windows Checkout Compatibility
+
+The repository includes the following `.gitattributes` rule:
+
+```gitattributes
+results/** -text
+```
+
+This prevents Git from automatically converting line endings
+in tracked results files, preserving their original bytes
+and SHA-256 fingerprints.
+
+Existing Windows checkouts created before this rule was
+introduced may still contain previously converted files.
+Pulling the updated repository alone may not restore them.
+
+The recommended recovery procedure is to preserve any
+uncommitted work and create a fresh clone of the repository
+at a revision containing the updated `.gitattributes` rule,
+the SCRUM-108 verification files, and the merged ONNX
+implementation.
+
+Run the evaluation verification script from the new checkout:
+
+```bash
+python -B scripts/verify_evaluation_integration.py
+```
+
+Do not manually normalize or regenerate evaluation artifacts
+to resolve fingerprint mismatches.
+
+Windows compatibility was independently verified by Smit
+on December 4, 2026. All 87 regression tests passed, and all
+131 tracked files under the results directory retained
+their original byte content in a fresh Windows checkout.
+
+Reference:
+
+- [Windows re-review - PR 123](https://github.com/htmw/F2026-EyeQ/pull/123#pullrequestreview-6186210254)
+
 ## 8. Regression Testing
 
-The following command was executed:
+The following command was executed during the initial
+implementation:
 
 ```bash
 python -B -m pytest tests/test_evaluation_integration.py \
@@ -240,7 +284,7 @@ python -B -m pytest tests/test_evaluation_integration.py \
 - Python: 3.11.9
 - pytest: 9.1.1
 
-### Results
+### Initial Results
 
 | Test category | Passed |
 |---|---:|
@@ -265,7 +309,6 @@ No failures or skipped tests were reported.
 
 Intentional failure tests use synthetic metadata and
 temporary artifacts rather than modifying approved results.
-
 
 ### Combined Regression Testing
 
@@ -295,8 +338,7 @@ represent the entire repository test suite.
 
 No internal or external evaluation was rerun.
 
-
-### Final Verification and Regression Results
+### Extended Verification and Regression Results
 
 The verification was extended to include:
 
@@ -324,7 +366,7 @@ artifacts and the supplied Cloud Run model metadata.
 | Existing approved regression tests | 46/46 |
 | Total | 78/78 |
 
-Final observed result:
+Observed result:
 
     78 passed in 4.99s
 
@@ -340,7 +382,7 @@ metadata returned by the deployed application.
 It does not independently establish numerical equivalence
 between PyTorch and ONNX predictions.
 
-The existing ONNX validation work is maintained separately
+The existing ONNX validation work was implemented separately
 under PR 121. Its reported validation results include one
 cataract classification difference among 1,024 validation
 eyes and differences in regenerated preprocessing hashes.
@@ -361,8 +403,9 @@ results publication commit using LF-normalized bytes.
 Statistical metrics are not independently recomputed.
 
 The ONNX fingerprint is compared against the application's
-reported metadata. The deployed ONNX binary is not
-downloaded or independently hashed by this script.
+reported metadata and the declared ONNX source fingerprint.
+The deployed ONNX binary is not downloaded or independently
+hashed by this script.
 
 Application metadata verification applies to the supplied
 response and should be repeated after deployment changes.
@@ -373,7 +416,7 @@ Reference:
 
 ## 10. Preservation of Existing Work
 
-The following remain unchanged:
+The following remain unchanged by SCRUM-108:
 
 - Approved training scripts and model checkpoints.
 - Frozen Task 12 calibration settings.
@@ -398,7 +441,6 @@ Full application screen testing and results commit
 tagging remain separate responsibilities under SCRUM-109
 and SCRUM-110, respectively.
 
-
 ## ONNX Integration Verification
 
 Following Scrum Master feedback, SCRUM-108 verifies the
@@ -407,7 +449,7 @@ and the ONNX application implementation.
 
 ### Verified ONNX evidence
 
-- Source commit: b367fc2 (PR #121).
+- Original source commit: b367fc2 (PR #121).
 - Model version: shared-resnet50-seed42-task12-onnx-v1.
 - ONNX SHA-256:
   45b03285b61dda12eb02091dd1ae51c58012dd2e4305e4035d924976dc092d5e.
@@ -440,7 +482,7 @@ These checks verify existing evidence and declared
 fingerprints. They do not independently verify the ONNX
 binary or establish numerical equivalence.
 
-### Reproduction before PR #121 is merged
+### Historical reproduction before PR #121 merge
 
     python -B scripts/verify_evaluation_integration.py --onnx-ref b367fc2
 
@@ -448,9 +490,11 @@ Optional application metadata comparison:
 
     python -B scripts/verify_evaluation_integration.py --onnx-ref b367fc2 --application-metadata "$HOME/Downloads/eyeq_live_model_metadata.json"
 
-After PR #121 is merged and the working branch is updated,
-the verifier can read ONNX evidence directly from the
-working tree without the --onnx-ref argument.
+These commands are retained for historical reproducibility.
+
+Following the merge of PR #121 and synchronization with
+main, the verifier reads ONNX evidence directly from the
+working tree without the `--onnx-ref` argument.
 
 ### Updated regression verification
 
@@ -458,11 +502,183 @@ working tree without the --onnx-ref argument.
 - Existing regression tests: 46 passed.
 - Combined result: 83 passed in 5.27 seconds.
 - Existing evaluation artifacts verified: 19.
-- Training, inference and evaluation reruns: none.
-- Existing teammate files modified: none.
+- Original training, inference and evaluation reruns: none.
+- Existing teammate files modified by SCRUM-108: none.
 
-### Merge dependency
+### Cross-platform review corrections
+
+Following the review feedback received in PR #123,
+the cross-platform compatibility corrections were
+implemented in commit `4877e01`.
+
+The corrections include:
+
+- Addition of the repository-level `.gitattributes` rule
+  `results/** -text` to preserve original results file bytes.
+- Correction of CRLF-to-LF normalization in the ONNX
+  frozen calibration fingerprint verification.
+- Four additional regression test cases covering LF and
+  CRLF calibration compatibility, preservation of original
+  CRLF evaluation artifacts, and rejection of artifacts
+  with converted line endings.
+
+The original evaluation artifacts and frozen calibration
+files were not modified.
+
+Following these corrections, the targeted regression
+suite passed locally:
+
+    87 passed in 5.38s
+
+### Final Verification After PR #121 Merge
+
+Date: December 4, 2026.
+
+PR #121 was merged into main at commit `596db5a`.
+The SCRUM-108 feature branch was synchronized with the
+updated main branch without merge conflicts.
+
+The evaluation verifier was executed directly against
+the merged ONNX working-tree files without requiring
+the historical `--onnx-ref` argument.
+
+```bash
+python -B scripts/verify_evaluation_integration.py
+```
+
+The verification confirmed:
+
+- Internal prediction artifacts: 12/12 verified.
+- Internal statistical analysis artifacts: 3/3 verified.
+- External evaluation artifacts: 4/4 verified.
+- Total evaluation artifacts: 19/19 verified.
+- ONNX source and calibration provenance: Passed.
+- Existing ONNX validation report: Passed.
+
+Application metadata comparison was pending during
+this execution because no metadata response was supplied.
+
+The previously downloaded Cloud Run response was then
+supplied to the verifier:
+
+```bash
+python -B scripts/verify_evaluation_integration.py \
+  --application-metadata "$HOME/Downloads/eyeq_live_model_metadata.json"
+```
+
+All checked requirements passed, including application
+metadata compatibility.
+
+The local application metadata comparison used the
+previously downloaded Cloud Run response rather than
+issuing a new request to the deployed application.
+
+Metadata agreement does not establish numerical
+equivalence of ONNX predictions.
+
+### Final Regression Testing
+
+The following targeted regression command was executed
+after synchronizing with the merged ONNX implementation:
+
+```bash
+python -B -m pytest tests/test_evaluation_integration.py \
+  tests/test_real_model_calibration.py \
+  tests/test_real_model_screening.py \
+  tests/test_calibration_provenance.py \
+  tests/test_cataract_heatmaps.py \
+  tests/test_glaucoma_heatmaps.py \
+  -q -p no:cacheprovider
+```
+
+| Test suite | Passed |
+|---|---:|
+| Evaluation integration | 41/41 |
+| Real model calibration | 9/9 |
+| Real model screening | 16/16 |
+| Calibration provenance | 7/7 |
+| Cataract heatmaps | 7/7 |
+| Glaucoma heatmaps | 7/7 |
+| Total | 87/87 |
+
+Observed result:
+
+    87 passed in 5.33s
+
+No failures or skipped tests were reported.
+
+This is a targeted regression suite and does not
+represent the entire repository test suite.
+
+### Independent Review and Approval
+
+On December 4, 2026, Smit independently confirmed
+that all 87 regression tests passed on Windows and
+that all 131 tracked results files retained their
+original byte content in a fresh checkout.
+
+The previously reported line-ending issues were resolved.
+
+The Windows verification also passed using the actual
+ONNX working-tree files after locally combining PR #123
+with the updated main containing merged PR #121.
+
+No historical ONNX reference or manual normalization
+was required.
+
+The Windows checkout guidance in Section 7 addresses
+the remaining documentation recommendation.
+
+The deployed application metadata comparison remained
+pending on the Windows reviewer's side.
+
+On December 4, 2026, the Scrum Master independently
+confirmed that all 41 evaluation integration tests
+passed and that the final verification passed against
+the live Cloud Run application.
+
+The Scrum Master approved PR #123 to proceed with
+merging following the merge of PR #121.
+
+The approval applies to the reviewed implementation
+at commit `4877e01`.
+
+References:
+
+- [Windows re-review - PR 123](https://github.com/htmw/F2026-EyeQ/pull/123#pullrequestreview-6186210254)
+- [Scrum Master approval - PR 123](https://github.com/htmw/F2026-EyeQ/pull/123#issuecomment-7418411499)
+
+### Merge Dependency Resolution
 
 SCRUM-108 targets main as confirmed by the Scrum Master.
-PR #121 must be merged first. Final verification against
-the merged ONNX implementation remains pending.
+
+The dependency on PR #121 has been resolved.
+
+The final feature branch comparison against the updated
+main branch confirmed that SCRUM-108 introduces only
+the following four files:
+
+- `.gitattributes`
+- `documents/evaluation/evaluation_integration.md`
+- `scripts/verify_evaluation_integration.py`
+- `tests/test_evaluation_integration.py`
+
+No existing teammate implementation files or original
+evaluation artifacts were modified by SCRUM-108.
+
+The standalone provenance verifier does not execute
+model inference, training, evaluation, statistical
+analysis, or ONNX validation workflows.
+
+The targeted regression suite was executed separately.
+
+No original training or evaluation workflow was rerun.
+
+Final verification has passed within the documented
+scope. PR #123 can proceed through the approved merge
+workflow following the final documentation review.
+
+References:
+
+- [ONNX application integration - PR 121](https://github.com/htmw/F2026-EyeQ/pull/121)
+- [Evaluation integration - PR 123](https://github.com/htmw/F2026-EyeQ/pull/123)
