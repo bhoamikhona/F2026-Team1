@@ -1,0 +1,15 @@
+*
+!Dockerfile
+!requirements.txt
+!requirements-onnx.txt
+!pyproject.toml
+!src/
+!src/**
+!backend/
+!backend/*.py
+!backend/model_artifacts/
+!backend/model_artifacts/dual_seed42.onnx
+!backend/model_artifacts/frozen_settings.json
+!scripts/
+!scripts/quality_check.py
+!scripts/preprocess_images.py

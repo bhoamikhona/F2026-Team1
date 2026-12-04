@@ -124,7 +124,7 @@ app = FastAPI(
     description=(
         "Backend for the DUAL ocular disease screening tool. "
         "DUAL supports screening triage, not diagnosis. "
-        "Current inference scores come from a MOCK model."
+        "Inference supports both mock and ONNX models."
     ),
 )
 
@@ -789,7 +789,7 @@ def current_model(
     conn: PgDb,
     user: PostgresCurrentUser,
 ):
-    """Retrieve the current mock model metadata."""
+    """Retrieve the currently configured model metadata."""
 
     return service.model_version(conn)
 
