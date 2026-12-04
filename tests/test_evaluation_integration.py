@@ -391,3 +391,60 @@ def test_onnx_model_hash_mismatch(approved_metadata, monkeypatch):
             approved_metadata,
             ref=ONNX_EVIDENCE_REF,
         )
+
+
+@pytest.mark.parametrize("newline", [b"\n", b"\r\n"])
+def test_onnx_calibration_line_endings(
+    approved_metadata, monkeypatch, tmp_path, newline
+):
+    import subprocess
+
+    paths = [
+        "backend/onnx_model.py",
+        "backend/model_artifacts/frozen_settings.json",
+        "documents/onnx/validation-report.json",
+    ]
+
+    for relative_path in paths:
+        content = subprocess.check_output(
+            ["git", "show", f"{ONNX_EVIDENCE_REF}:{relative_path}"],
+            cwd=ROOT,
+        )
+
+        if relative_path.endswith("frozen_settings.json"):
+            content = content.replace(b"\r\n", b"\n")
+            content = content.replace(b"\n", newline)
+
+        destination = tmp_path / relative_path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(content)
+
+    monkeypatch.setattr(verifier, "ROOT", tmp_path)
+
+    report = verifier.verify_onnx_evidence(approved_metadata)
+    assert report["images"] == 1024
+
+
+def test_original_crlf_artifact_preserved(tmp_path):
+    content = b"image,score\r\nsample.jpg,0.5\r\n"
+    artifact = tmp_path / "predictions.csv"
+    artifact.write_bytes(content)
+
+    verifier.verify_artifact(
+        tmp_path,
+        artifact.name,
+        hashlib.sha256(content).hexdigest(),
+    )
+
+
+def test_artifact_line_ending_conversion_rejected(tmp_path):
+    original = b"image,score\r\nsample.jpg,0.5\r\n"
+    artifact = tmp_path / "predictions.csv"
+    artifact.write_bytes(original.replace(b"\r\n", b"\n"))
+
+    with pytest.raises(ValueError, match="SHA-256 mismatch"):
+        verifier.verify_artifact(
+            tmp_path,
+            artifact.name,
+            hashlib.sha256(original).hexdigest(),
+        )

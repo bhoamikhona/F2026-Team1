@@ -356,7 +356,7 @@ def verify_onnx_evidence(metadata, ref=None):
         "backend/model_artifacts/frozen_settings.json"
     )
     digest = hashlib.sha256(
-        settings.replace(b"\\r\\n", b"\\n")
+        settings.replace(b"\r\n", b"\n")
     ).hexdigest()
 
     require(
