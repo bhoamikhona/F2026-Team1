@@ -7,7 +7,8 @@ detection model within the deployed DUAL application.
 
 Testing focuses on the screening workflow, disease-specific calibrated
 predictions, uncertainty classification, referral recommendations,
-Grad-CAM visualizations, and screening record retrieval.
+Grad-CAM visualizations, screening record retrieval,
+patient-level bilateral screening review, and PDF summary export.
 
 The testing complements the real-model integration completed under
 SCRUM-107 and the evaluation provenance verification completed under
@@ -19,8 +20,8 @@ accordance with the frozen Task 12 decision rules.
 
 ## 2. Testing Environment
 
-Manual application testing was performed on December 4, 2026, using
-the deployed application.
+Manual application testing was performed on December 4–5, 2026,
+using the deployed application.
 
 | Component | Configuration |
 |---|---|
@@ -34,6 +35,8 @@ the deployed application.
 | Calibration settings | Frozen Task 12 configuration |
 | Application model ID | shared-resnet50-seed42-task12-onnx-v1 |
 | Repository baseline | 5eeca64 |
+| Backend during SCR-0030 and SCR-0031 testing | b367fc2 |
+| Backend after December 5 redeployment | 5eeca64 |
 | Testing method | Manual end-to-end application testing |
 
 Application:
@@ -43,16 +46,21 @@ https://dual-eyeq-frontend.vercel.app/
 The repository baseline includes the merged ONNX integration
 (PR #121) and evaluation integration (PR #123).
 
-The baseline identifies the repository state used for preparing this
-documentation. It does not independently establish the exact deployed
-frontend or backend commit.
+The two uncertainty screenings were executed against the Cloud Run
+backend built from commit `b367fc2` (PR #121). Cloud Run was
+redeployed from main at commit `5eeca64` on December 5, 2026.
+
+The model and calibration settings remained unchanged between
+these deployments. The backend deployment commits were confirmed
+during integration review. The exact deployed frontend commit
+was not independently established.
 
 ## 3. Testing Methodology
 
 ### Test inputs
 
-The newly executed uncertainty tests used original fundus images
-from the ODIR-5K dataset.
+The newly executed uncertainty tests used original ODIR-5K fundus
+images belonging to the project's validation split.
 
 | Test case | Image | Eye | Expected target outcome |
 |---|---|---|---|
@@ -63,6 +71,9 @@ Original image paths:
 
 - `data/Internal/ODIR-5K/Training Images/833_left.jpg`
 - `data/Internal/ODIR-5K/Training Images/872_right.jpg`
+
+Although the source directory is named `Training Images`, both
+selected eyes belong to the project's validation split.
 
 Original images were used to exercise the application's existing
 image processing and inference workflow.
@@ -86,6 +97,8 @@ The testing procedure consisted of:
 8. Inspecting both disease-specific Grad-CAM heatmaps.
 9. Reviewing the detailed screening record.
 10. Verifying screening history and retrieval of a completed screening.
+11. Reviewing the bilateral screening results on the Patient page.
+12. Exporting and inspecting the screening summary PDF.
 
 ### Frozen calibration settings
 
@@ -487,7 +500,7 @@ This verification concerns application functionality and does not
 establish clinical validity or anatomical accuracy of the
 highlighted regions.
 
-## 9. Screening History and Record Retrieval
+## 9. Screening History, Patient Review and PDF Export
 
 ### Screening history
 
@@ -540,6 +553,71 @@ through the application interface.
 No direct database inspection or independent database-level
 integrity testing was performed during this session.
 
+### Patient page verification
+
+The Patient page for demonstration patient P-003 was reviewed
+using the two existing screening records.
+
+| Verification | Result |
+|---|---|
+| Patient identifier | P-003 |
+| Bilateral protocol status | Complete |
+| Right-eye screening | SCR-0031 |
+| Left-eye screening | SCR-0030 |
+| Right-eye glaucoma classification | Uncertain, refer |
+| Left-eye cataract classification | Uncertain, refer |
+| Overall recommendation for both eyes | Refer |
+| Corresponding heatmaps displayed | Pass |
+
+![Patient P-003 bilateral screening review](screenshots/patient_p003.png)
+
+*Figure 10. Patient page showing completed bilateral screening
+and the corresponding disease-specific results.*
+
+**Patient page verification: PASS.**
+
+### Export summary PDF verification
+
+The Export summary feature was tested using existing screening
+SCR-0031.
+
+The initial export attempt returned a Not signed in authentication
+error. After signing out and signing in again, the PDF export
+completed successfully. The underlying cause of the initial error
+was not established.
+
+The exported one-page PDF was inspected against the existing
+screening record.
+
+| Verification | Observed result |
+|---|---|
+| Patient identifier | P-003 |
+| Screening identifier | SCR-0031 |
+| Eye | Right (OD) |
+| Image quality | Passed |
+| Cataract classification | No concern |
+| Glaucoma classification | Uncertain, refer |
+| Overall recommendation | Refer |
+| Cataract calibrated score | 0.000002 |
+| Glaucoma calibrated score | 0.014319 |
+| Model identifier | shared-resnet50-seed42-task12-onnx-v1 |
+| Preprocessed fundus image | Present |
+| Cataract heatmap | Present |
+| Glaucoma heatmap | Present |
+| Clinical-use disclaimer | Present |
+
+The exported scores agree with the existing screening results
+at the PDF's displayed precision.
+
+![Exported screening summary PDF](screenshots/screening_summary_export.png)
+
+*Figure 11. Successfully exported screening summary PDF for SCR-0031.*
+
+**PDF export verification: PASS after reauthentication.**
+
+No additional screening records were created for the Patient page
+or PDF export verification.
+
 ## 10. Model and Evaluation Provenance
 
 ### Model identification
@@ -549,9 +627,14 @@ model identifier:
 
 `shared-resnet50-seed42-task12-onnx-v1`
 
-The displayed thresholds and uncertainty margins were consistent
-with the frozen Task 12 configuration at the available display
-precision.
+The displayed thresholds were consistent with the frozen Task 12
+configuration. Numerical disease-specific uncertainty margins
+were verified against the frozen configuration rather than
+treated as independently displayed application values.
+
+Integration review confirmed that all four live calibrated scores
+for SCR-0030 and SCR-0031 matched the corresponding frozen
+validation results to eight decimal places.
 
 ### Source commits
 
@@ -564,12 +647,32 @@ precision.
 | External evaluation | cd35792 |
 | ONNX integration evidence | b367fc2 |
 | Repository baseline for this report | 5eeca64 |
+| Backend used for SCR-0030 and SCR-0031 | b367fc2 |
+| December 5 Cloud Run redeployment | 5eeca64 |
 
 The source commits identify the existing training, evaluation,
 and integration evidence.
 
 They do not indicate that these workflows were rerun during
 SCRUM-109.
+
+### Post-redeployment verification
+
+Following the December 5 redeployment, a separate verification
+using validation image `477_right.jpg` (SCR-0032) confirmed that
+the live scores matched the frozen results.
+
+This verification was reported during integration review and is
+not counted among the two newly executed uncertainty test cases.
+
+The model and calibration settings were unchanged across the
+two backend builds.
+
+Deployment and validation confirmation:
+
+- [Integration review confirmation](https://github.com/htmw/F2026-EyeQ/pull/125#issuecomment-7442935690)
+- [Original backend commit](https://github.com/htmw/F2026-EyeQ/commit/b367fc2f25291ce3906891da0b63a49ef222ec39)
+- [Redeployed backend commit](https://github.com/htmw/F2026-EyeQ/commit/5eeca6497b1c164bb2a122d7c65fb4dae03b4478)
 
 ### Original checkpoint
 
@@ -652,6 +755,23 @@ and were not recomputed during SCRUM-109.
 | Displayed model identification | Pass |
 | Screening history | Pass |
 | Retrieval of SCR-0030 | Pass |
+| Patient page and bilateral screening review | Pass |
+| PDF summary export | Pass after reauthentication |
+
+### Five-screen coverage
+
+Application screen coverage is distinct from the five prediction
+scenarios documented in Section 4.
+
+| Application screen | Supporting evidence | Result |
+|---|---|---|
+| Upload | Figure 1 | Pass |
+| Results | Figures 2, 3, 5 and 6 | Pass |
+| Record | Figures 4 and 7 | Pass |
+| History | Figures 8 and 9 | Pass |
+| Patient | Figure 10 | Pass |
+
+The additional PDF export functionality is documented in Figure 11.
 
 ### Test execution summary
 
@@ -664,24 +784,27 @@ and were not recomputed during SCRUM-109.
 | Newly executed test cases failed | 0 |
 | Observed disease classifications verified | 4/4 |
 | Overall referral recommendations verified | 2/2 |
-| Blocking application issues observed | None within tested scope |
-| Supporting screenshots | 9 |
+| Unresolved blocking application issues | None within tested scope |
+| PDF export authentication error | Successful retry after reauthentication |
+| Application screens covered | 5/5 |
+| PDF summary export | Pass after reauthentication |
+| Supporting screenshots | 11 |
 | Application source code changes | None |
 | Model or calibration changes | None |
 | Research evaluation reruns | None |
 
 ### Documentation reference verification
 
-The report contains nine unique screenshot references and five
+The report contains eleven unique screenshot references and five
 unique local repository file references.
 
-All fourteen local references were checked for file existence.
+All sixteen local references were checked for file existence.
 
 | Reference category | Checked | Passed | Failed |
 |---|---:|---:|---:|
-| Screenshot files | 9 | 9 | 0 |
+| Screenshot files | 11 | 11 | 0 |
 | Related repository files | 5 | 5 | 0 |
-| Total | 14 | 14 | 0 |
+| Total | 16 | 16 | 0 |
 
 The reference verification confirms local file availability.
 It does not independently validate external URLs or establish
@@ -698,7 +821,7 @@ clinical accuracy.
   the existing screening history.
 - The first three scenarios were not independently rerun during
   the current session.
-- Original ODIR-5K training images were used to exercise application
+- Original ODIR-5K validation images were used to exercise application
   behavior rather than establish independent generalization
   performance.
 - Two demonstration screening records were created through the
@@ -710,15 +833,19 @@ clinical accuracy.
 - Direct database integrity testing was not performed.
 - Model fingerprints and ONNX comparison results are referenced
   from existing provenance evidence.
-- The exact deployed frontend and backend commits were not
-  independently established during this session.
+- Backend deployment commits were confirmed during integration
+  review. The exact deployed frontend commit was not independently
+  established.
 - No model training or research evaluations were rerun.
 - No application source code, model weights, calibration settings,
   or database configuration was modified.
 - No new automated regression tests were introduced as part of
   this manual testing task.
-- Exhaustive testing of five distinct application screens is not
-  claimed.
+- All five required application screens were exercised within the
+  documented workflow. Exhaustive testing of every interaction
+  on those screens is not claimed.
+- PDF export succeeded after reauthentication. The cause of the
+  initial authentication error remains unconfirmed.
 - Clinical accuracy, diagnostic performance, and Grad-CAM
   localization validity are outside the scope of this testing.
 
@@ -750,8 +877,13 @@ The displayed model identifier and calibration settings were
 consistent with the previously verified ONNX integration and
 frozen evaluation configuration.
 
-Both newly executed manual test cases passed without observed
-blocking issues.
+Both newly executed uncertainty test cases passed. All five required
+application screens were covered, and PDF summary export succeeded
+after reauthentication.
+
+All four live calibrated scores were confirmed to match the frozen
+validation results to eight decimal places. No unresolved blocking
+issues remained within the tested scope.
 
 The report and supporting screenshots provide a traceable record
 of the application testing completed under SCRUM-109.
