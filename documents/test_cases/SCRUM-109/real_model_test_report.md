@@ -632,9 +632,13 @@ configuration. Numerical disease-specific uncertainty margins
 were verified against the frozen configuration rather than
 treated as independently displayed application values.
 
-Integration review confirmed that all four live calibrated scores
-for SCR-0030 and SCR-0031 matched the corresponding frozen
-validation results to eight decimal places.
+The four live calibrated scores for SCR-0030 and SCR-0031
+closely matched the corresponding frozen validation results.
+Three scores matched to eight decimal places. The glaucoma
+score for `872_right.jpg` differed by 0.00000001 at the reported
+precision (frozen: 0.01431894; live: 0.01431895).
+This difference did not affect the classification or referral
+recommendation.
 
 ### Source commits
 
@@ -881,9 +885,12 @@ Both newly executed uncertainty test cases passed. All five required
 application screens were covered, and PDF summary export succeeded
 after reauthentication.
 
-All four live calibrated scores were confirmed to match the frozen
-validation results to eight decimal places. No unresolved blocking
-issues remained within the tested scope.
+All four live calibrated scores closely matched the frozen
+validation results, with three matching to eight decimal places
+and one differing by 0.00000001 at the reported precision.
+All classification and referral decisions remained consistent
+with the frozen decision rules. No unresolved blocking issues
+remained within the tested scope.
 
 The report and supporting screenshots provide a traceable record
 of the application testing completed under SCRUM-109.
