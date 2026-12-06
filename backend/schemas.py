@@ -122,7 +122,7 @@ class Image(BaseModel):
     height: Optional[int]
     quality_status: Literal["passed", "failed"]
     quality_reason: Optional[
-        Literal["unreadable", "too_dark", "not_fundus"]
+        Literal["unreadable", "too_dark", "not_fundus", "cropped"]
     ]
     quality_message: Optional[str] = Field(
         description="Alert title for a failed check"

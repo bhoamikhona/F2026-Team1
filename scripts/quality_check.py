@@ -11,8 +11,8 @@ hazy), so they go to the model and get "Uncertain, refer" when the model is
 not confident (Task 12).
 
 The app expects a full fundus photo with the camera's dark or white border
-(every ODIR training photo has one). A tight crop with no border fails as
-not_fundus. The check runs only in the app, never in the evaluation pipeline,
+(every ODIR training photo has one). Most tight crops with no border still
+pass here; eye_view_check.py rejects them. The check runs only in the app, never in the evaluation pipeline,
 so it does not change which test images are scored.
 
 Thresholds were set on ODIR training photos only; no validation, test or external
