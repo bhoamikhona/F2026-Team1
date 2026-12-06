@@ -1,6 +1,7 @@
 import { useState } from "react";
 import PageHeader from "../components/PageHeader";
 import SearchBar from "../components/SearchBar";
+import Loader from "../components/Loader";
 import Select from "../components/Select";
 import Table from "../components/Table";
 import { SCREENING_COLUMNS } from "../data/screeningColumns.js";
@@ -11,7 +12,7 @@ function History() {
   const [patientId, setPatientId] = useState("");
   const [query, setQuery] = useState("");
 
-  const { data: patients } = useApi("/patients");
+  const { data: patients, isLoading: isLoadingPatients } = useApi("/patients");
 
   const params = new URLSearchParams();
   if (patientId) params.set("patient", patientId);
@@ -32,9 +33,17 @@ function History() {
     })),
   ];
 
+  if (!queryString && (isLoading || isLoadingPatients)) {
+    return (
+      <main className="main">
+        <Loader label="Loading screenings" />
+      </main>
+    );
+  }
+
   function renderContent() {
     if (isLoading) {
-      return <p className="history__empty body-md">Loading screenings…</p>;
+      return <Loader label="Loading screenings" />;
     }
 
     if (error) {

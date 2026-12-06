@@ -4,6 +4,7 @@ import Banner from "../components/Banner.jsx";
 import Button from "../components/Button.jsx";
 import ConditionCard from "../components/ConditionCard.jsx";
 import InfoNote from "../components/InfoNote.jsx";
+import Loader from "../components/Loader.jsx";
 import ResultChip from "../components/ResultChip.jsx";
 import SummaryStrip from "../components/SummaryStrip.jsx";
 import TextLink from "../components/TextLink.jsx";
@@ -33,7 +34,13 @@ function Results() {
   const { id } = useParams();
   const { screening, error, isLoading } = useScreening(id);
 
-  if (isLoading) return <ResultsMessage>Loading screening…</ResultsMessage>;
+  if (isLoading) {
+    return (
+      <main className="main results">
+        <Loader label="Loading screening" />
+      </main>
+    );
+  }
 
   if (error?.status === 404) {
     return <ResultsMessage>Screening {id} was not found.</ResultsMessage>;

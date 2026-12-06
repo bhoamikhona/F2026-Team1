@@ -5,6 +5,7 @@ import Card from "../components/Card.jsx";
 import Chip from "../components/Chip.jsx";
 import ConditionCard from "../components/ConditionCard.jsx";
 import InfoNote from "../components/InfoNote.jsx";
+import Loader from "../components/Loader.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import TextLink from "../components/TextLink.jsx";
 import ConditionDetail from "../components/record/ConditionDetail.jsx";
@@ -36,8 +37,13 @@ function Record() {
   const { id } = useParams();
   const { screening, error, isLoading } = useScreening(id);
 
-  if (isLoading)
-    return <RecordMessage>Loading screening record…</RecordMessage>;
+  if (isLoading) {
+    return (
+      <main className="main record">
+        <Loader label="Loading screening record" />
+      </main>
+    );
+  }
 
   if (error?.status === 404) {
     return <RecordMessage>Screening {id} was not found.</RecordMessage>;
@@ -134,7 +140,11 @@ function Record() {
             <HeatmapTile
               key={item.condition}
               title={`${CONDITION_LABELS[item.condition]} heatmap`}
-              description={item.heatmap_url ? INFLUENCE[item.result] : "Heatmap unavailable for this result."}
+              description={
+                item.heatmap_url
+                  ? INFLUENCE[item.result]
+                  : "Heatmap unavailable for this result."
+              }
               result={item.result}
               resultLabel={RESULT_LABELS[item.result]}
               imageUrl={assetUrl(item.heatmap_url)}

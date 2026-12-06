@@ -5,6 +5,7 @@ import Alert from "../components/Alert.jsx";
 import AuthLayout from "../components/auth/AuthLayout.jsx";
 import Button from "../components/Button.jsx";
 import Input from "../components/Input.jsx";
+import Loader from "../components/Loader.jsx";
 import useAuth from "../hooks/useAuth.js";
 
 const DEMO_EMAIL = import.meta.env.VITE_DEV_EMAIL;
@@ -61,7 +62,13 @@ function Login() {
     signIn(DEMO_EMAIL, DEMO_PASSWORD);
   }
 
-  if (isLoading) return null;
+  if (isLoading) {
+    return (
+      <main className="main">
+        <Loader label="Checking your session" />
+      </main>
+    );
+  }
   if (user) return <Navigate to={from} replace />;
 
   return (

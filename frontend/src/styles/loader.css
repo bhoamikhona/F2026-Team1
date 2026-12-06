@@ -5,3 +5,10 @@
   padding: var(--space-10) 0;
   color: var(--accent);
 }
+
+.main:has(> .loader:only-child) {
+  min-height: calc(100vh - 6.4rem);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

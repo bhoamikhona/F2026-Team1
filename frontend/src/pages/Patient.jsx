@@ -3,6 +3,7 @@ import { Download, Plus } from "lucide-react";
 import Button from "../components/Button.jsx";
 import Chip from "../components/Chip.jsx";
 import InfoNote from "../components/InfoNote.jsx";
+import Loader from "../components/Loader.jsx";
 import Table from "../components/Table.jsx";
 import TextLink from "../components/TextLink.jsx";
 import EyeSummaryCard from "../components/patient/EyeSummaryCard.jsx";
@@ -33,11 +34,17 @@ function Patient() {
     error,
     isLoading,
   } = useApi(`/patients/${encodeURIComponent(id)}`);
-  const { data: screenings } = useApi(
+  const { data: screenings, isLoading: isLoadingScreenings } = useApi(
     `/patients/${encodeURIComponent(id)}/screenings`,
   );
 
-  if (isLoading) return <PatientMessage>Loading patient…</PatientMessage>;
+  if (isLoading || isLoadingScreenings) {
+    return (
+      <main className="main patient">
+        <Loader label="Loading patient" />
+      </main>
+    );
+  }
 
   if (error?.status === 404) {
     return <PatientMessage>Patient {id} was not found.</PatientMessage>;

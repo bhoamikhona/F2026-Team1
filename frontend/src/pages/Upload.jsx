@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import Alert from "../components/Alert.jsx";
 import FundusPreview from "../components/upload/FundusPreview.jsx";
 import InfoNote from "../components/InfoNote.jsx";
+import Loader from "../components/Loader.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import ScreeningForm from "../components/upload/ScreeningForm.jsx";
 import { apiDelete, apiGet, apiPost, apiUpload } from "../services/api.js";
@@ -22,6 +23,7 @@ function Upload() {
   ).toUpperCase();
 
   const [patients, setPatients] = useState([]);
+  const [isLoadingPatients, setIsLoadingPatients] = useState(true);
   const [pickedPatient, setPickedPatient] = useState(null);
   const [eye, setEye] = useState("OD");
   const [file, setFile] = useState(null);
@@ -44,6 +46,9 @@ function Upload() {
       })
       .catch((error) => {
         if (!ignore) setSubmitError(error.message);
+      })
+      .finally(() => {
+        if (!ignore) setIsLoadingPatients(false);
       });
 
     return () => {
@@ -115,6 +120,14 @@ function Upload() {
     } finally {
       setIsSubmitting(false);
     }
+  }
+
+  if (isLoadingPatients) {
+    return (
+      <main className="main">
+        <Loader label="Loading patients" />
+      </main>
+    );
   }
 
   return (
