@@ -43,6 +43,11 @@
   color: var(--text-secondary);
 }
 
+.screening-form__step--error .dropdown__trigger,
+.screening-form__step--error .dropdown__trigger:hover {
+  border-color: var(--danger);
+}
+
 .screening-form__step .alert {
   margin-top: var(--space-2);
 }

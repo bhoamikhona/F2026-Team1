@@ -67,7 +67,9 @@ function ScreeningForm({
 
         <FileDropzone
           file={file}
+          eye={eye.key}
           label={`${eye.label} fundus photo`}
+          hasError={Boolean(errors.photos || alert)}
           onFile={(newFile) => onFileChange(eye.key, newFile)}
         />
 
@@ -85,7 +87,9 @@ function ScreeningForm({
       <h2 className="h2 screening-form__title">Screening Configuration</h2>
 
       <form className="screening-form" onSubmit={handleSubmit} noValidate>
-        <div className="screening-form__step">
+        <div
+          className={`screening-form__step${errors.patient ? " screening-form__step--error" : ""}`}
+        >
           <h3 id="step-patient" className="label-mono">
             Step 1: Select patient
           </h3>
