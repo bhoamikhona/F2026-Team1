@@ -77,7 +77,7 @@ function Patient() {
             >
               Export Dossier
             </Button>
-            <Button icon={Plus} to="/upload">
+            <Button icon={Plus} to={`/upload?patient=${patient.id}`}>
               New screening
             </Button>
           </>

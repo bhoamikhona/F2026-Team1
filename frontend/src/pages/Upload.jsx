@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import Alert from "../components/Alert.jsx";
 import FundusPreview from "../components/upload/FundusPreview.jsx";
 import InfoNote from "../components/InfoNote.jsx";
@@ -12,9 +12,17 @@ const EYE_TO_API = { OD: "right", OS: "left" };
 
 function Upload() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
+
+  const requestedId = (
+    searchParams.get("patient") ??
+    location.state?.patientId ??
+    ""
+  ).toUpperCase();
 
   const [patients, setPatients] = useState([]);
-  const [patientId, setPatientId] = useState("");
+  const [pickedPatient, setPickedPatient] = useState(null);
   const [eye, setEye] = useState("OD");
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -33,7 +41,6 @@ function Upload() {
         setPatients(
           data.map((p) => ({ id: p.id, name: p.full_name, age: p.age })),
         );
-        setPatientId((current) => current || data[0]?.id || "");
       })
       .catch((error) => {
         if (!ignore) setSubmitError(error.message);
@@ -43,6 +50,17 @@ function Upload() {
       ignore = true;
     };
   }, []);
+
+  const patientId =
+    pickedPatient?.key === location.key
+      ? pickedPatient.id
+      : patients.some((p) => p.id === requestedId)
+        ? requestedId
+        : "";
+
+  function handlePatientChange(id) {
+    setPickedPatient({ key: location.key, id });
+  }
 
   const canSubmit = Boolean(
     patientId && file && !qualityReason && !isSubmitting,
@@ -120,7 +138,7 @@ function Upload() {
         <ScreeningForm
           patients={patients}
           patientId={patientId}
-          onPatientChange={setPatientId}
+          onPatientChange={handlePatientChange}
           eye={eye}
           onEyeChange={setEye}
           file={file}

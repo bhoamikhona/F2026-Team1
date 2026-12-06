@@ -2,9 +2,9 @@ import { BarChart3 } from "lucide-react";
 import Alert from "../Alert.jsx";
 import Button from "../Button.jsx";
 import Card from "../Card.jsx";
+import Dropdown from "../Dropdown.jsx";
 import FileDropzone from "./FileDropzone.jsx";
 import RadioCardGroup from "../RadioCardGroup.jsx";
-import Select from "../Select.jsx";
 import SummaryStrip from "../SummaryStrip.jsx";
 import "../../styles/upload/screening-form.css";
 
@@ -68,15 +68,20 @@ function ScreeningForm({
           <h3 id="step-patient" className="label-mono">
             Step 1: Select patient
           </h3>
-          <Select
-            aria-labelledby="step-patient"
-            placeholder="Select a patient"
+          <Dropdown
+            variant="select"
+            label={patientLabel || "Select a patient"}
             value={patientId}
-            onChange={(e) => onPatientChange(e.target.value)}
-            options={patients.map((p) => ({
-              value: p.id,
-              label: `${p.id}, ${p.name}, ${p.age}`,
-            }))}
+            onChange={onPatientChange}
+            items={[
+              { value: "", label: "Select a patient" },
+              ...patients.map((p) => ({
+                value: p.id,
+                label: p.name,
+                description: `Age ${p.age}`,
+                meta: p.id,
+              })),
+            ]}
           />
         </div>
 
