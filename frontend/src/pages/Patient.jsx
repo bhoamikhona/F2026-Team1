@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
 import { Download, Plus } from "lucide-react";
+import Breadcrumbs from "../components/Breadcrumbs.jsx";
 import Button from "../components/Button.jsx";
-import Chip from "../components/Chip.jsx";
 import InfoNote from "../components/InfoNote.jsx";
 import Loader from "../components/Loader.jsx";
 import Table from "../components/Table.jsx";
@@ -62,14 +62,13 @@ function Patient() {
 
   return (
     <main className="main patient">
-      <div className="patient__top">
-        <TextLink to="/history">Back to history</TextLink>
-        <span className="patient__separator" aria-hidden="true">
-          /
-        </span>
-        <span className="patient__label label-mono">Patient dossier:</span>
-        <Chip mono>{patient.id}</Chip>
-      </div>
+      <Breadcrumbs
+        items={[
+          { label: "Dashboard", to: "/dashboard" },
+          { label: "My patients", to: "/patients" },
+          { label: patient.full_name },
+        ]}
+      />
 
       <PatientHeader
         patient={patient}

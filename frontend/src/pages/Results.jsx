@@ -1,7 +1,7 @@
 import { useParams } from "react-router-dom";
-import { ArrowLeft, ChevronRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import Banner from "../components/Banner.jsx";
-import Button from "../components/Button.jsx";
+import Breadcrumbs from "../components/Breadcrumbs.jsx";
 import ConditionCard from "../components/ConditionCard.jsx";
 import InfoNote from "../components/InfoNote.jsx";
 import Loader from "../components/Loader.jsx";
@@ -70,12 +70,17 @@ function Results() {
 
   return (
     <main className="main results">
-      <div className="results__back">
-        <Button variant="secondary" icon={ArrowLeft} to="/upload">
-          New screening
-        </Button>
-        <TextLink to="/history">or back to History</TextLink>
-      </div>
+      <Breadcrumbs
+        items={[
+          { label: "Dashboard", to: "/dashboard" },
+          { label: "History", to: "/history" },
+          {
+            label: patient.full_name,
+            to: `/patients/${patient.id.toLowerCase()}`,
+          },
+          { label: screening.id },
+        ]}
+      />
 
       <Banner title="Triage, not diagnosis">
         This screening tool assists qualified practitioners in prioritizing
