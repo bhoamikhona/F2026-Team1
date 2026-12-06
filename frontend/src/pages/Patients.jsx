@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { UserPlus } from "lucide-react";
 import Breadcrumbs from "../components/Breadcrumbs.jsx";
 import Button from "../components/Button.jsx";
+import Loader from "../components/Loader.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import SearchBar from "../components/SearchBar.jsx";
 import Table from "../components/Table.jsx";
@@ -80,9 +81,17 @@ function Patients() {
     .sort((a, b) => a.full_name.localeCompare(b.full_name))
     .map(toRow);
 
+  if (isLoading && !query) {
+    return (
+      <main className="main patients">
+        <Loader label="Loading patients" />
+      </main>
+    );
+  }
+
   function renderContent() {
     if (isLoading) {
-      return <p className="patients__empty body-md">Loading patients…</p>;
+      return <Loader label="Loading patients" />;
     }
 
     if (error) {
