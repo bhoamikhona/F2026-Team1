@@ -1,0 +1,7 @@
+.loader {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: var(--space-10) 0;
+  color: var(--accent);
+}
