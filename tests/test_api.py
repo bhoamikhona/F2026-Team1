@@ -105,9 +105,10 @@ def demo_record():
                 full_name,
                 age,
                 sex,
-                created_at
+                created_at,
+                created_by
             )
-            VALUES (%s, %s, %s, %s, %s)
+            VALUES (%s, %s, %s, %s, %s, %s)
             """,
             (
                 patient_id,
@@ -115,6 +116,7 @@ def demo_record():
                 42,
                 "female",
                 db.now(),
+                user_id,
             ),
         )
 
@@ -554,7 +556,7 @@ def test_image_commit_failure_invokes_cleanup(monkeypatch):
             main.upload_image(
                 conn=conn,
                 user={"id": 1},
-                file=upload,
+                file=[upload],
                 patient_id="SIMULATED",
                 eye="left",
             )
@@ -1068,7 +1070,7 @@ def skip_eye(client, patient_id, eye="left"):
     )
 
 
-def test_user_patients_lists_added_and_screened(
+def test_user_patients_lists_owned_even_before_screening(
     client,
     demo_record,
 ):
@@ -1096,7 +1098,7 @@ def test_user_patients_lists_added_and_screened(
     assert {
         patient["id"]
         for patient in before.json()
-    } == {added_id}
+    } == {added_id, patient_id}
 
     skipped = skip_eye(client, patient_id, eye="right")
 
@@ -1584,3 +1586,69 @@ def test_patient_summary_completed_eye_status(
     assert patient["left_status"] == "not_screened"
     assert patient["latest_right"] == result["overall_result"]
     assert patient["latest_left"] is None
+
+
+def test_other_clinician_cannot_access_patient_resources(
+    other_user, client, demo_record, passed_quality, storage,
+):
+    patient_id = demo_record["patient_id"]
+    uploaded = upload_photo(client, patient_id, eye="right")
+    assert uploaded.status_code == 201, uploaded.text
+    image_id = uploaded.json()["id"]
+    screened = create_screening(client, patient_id, image_id, eye="right")
+    assert screened.status_code == 201, screened.text
+    result = screened.json()
+    screening_id = result["id"]
+    pending = upload_photo(client, patient_id, eye="left")
+    assert pending.status_code == 201, pending.text
+    pending_id = pending.json()["id"]
+    heatmaps = [c["heatmap_id"] for c in result["conditions"] if c["heatmap_id"]]
+    with db.connect_postgres() as conn:
+        email = conn.execute(
+            "SELECT email FROM users WHERE id = %s", (other_user,),
+        ).fetchone()["email"]
+    assert client.post("/auth/logout").status_code == 204
+    login = client.post("/auth/login", json={
+        "email": email, "password": "Temporary-Test-Password!",
+    })
+    assert login.status_code == 200, login.text
+    before = dict(storage)
+    for path in ("/patients", f"/users/{other_user}/patients"):
+        response = client.get(path, params={"query": patient_id})
+        assert response.status_code == 200, response.text
+        assert response.json() == []
+    for path in ("/screenings", f"/users/{other_user}/screenings"):
+        response = client.get(path, params={"patient": patient_id})
+        assert response.status_code == 200, response.text
+        assert response.json() == []
+    for path in (
+        f"/patients/{patient_id}", f"/patients/{patient_id}/screenings",
+        f"/patients/{patient_id}/export", f"/screenings/{screening_id}",
+        f"/screenings/{screening_id}/export", f"/images/{image_id}",
+        f"/images/{image_id}/original", f"/images/{pending_id}",
+        *[f"/heatmaps/{h}" for h in heatmaps],
+    ):
+        assert client.get(path).status_code == 404, path
+    assert client.delete(f"/images/{pending_id}").status_code == 404
+    assert upload_photo(client, patient_id).status_code == 404
+    assert skip_eye(client, patient_id).status_code == 404
+    assert create_screening(client, patient_id, pending_id, eye="left").status_code == 404
+    assert storage == before
+    summary = client.get(f"/users/{other_user}/summary")
+    assert summary.status_code == 200
+    assert summary.json()["follow_up"] == []
+    assert summary.json()["rescreen"] == []
+    # Clear the second clinician's session before the fixture deletes that user.
+    assert client.post("/auth/logout").status_code == 204
+
+
+def test_upload_rejects_multiple_photos(client, demo_record, storage):
+    before = dict(storage)
+    response = client.post(
+        "/images", data={"patient_id": demo_record["patient_id"], "eye": "right"},
+        files=[("file", ("a.jpg", sample_jpeg(), "image/jpeg")),
+               ("file", ("b.jpg", sample_jpeg(), "image/jpeg"))],
+    )
+    assert response.status_code == 422, response.text
+    assert response.json()["detail"] == "Upload exactly one photo at a time"
+    assert storage == before

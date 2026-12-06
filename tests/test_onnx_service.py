@@ -21,7 +21,14 @@ def test_screening_uses_processed_image_and_persists_full_precision(monkeypatch)
         def execute(self, query, args=()):
             sql = ' '.join(query.split())
             calls.append((sql, args))
-            value = {'id': 1} if sql.startswith('INSERT INTO condition_results') else None
+
+            if sql == "SELECT 1 FROM patients WHERE id = %s AND created_by = %s":
+                value = {"exists": 1} if args == ("P-001", 1) else None
+            elif sql.startswith("INSERT INTO condition_results"):
+                value = {"id": 1}
+            else:
+                value = None
+
             return SimpleNamespace(fetchone=lambda: value)
 
     monkeypatch.setattr(service, 'get_patient', lambda *args: {})
