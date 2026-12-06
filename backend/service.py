@@ -336,6 +336,33 @@ def get_patient(conn, patient_id):
     return patient_out(row)
 
 
+def require_patient_access(conn, patient_id, user_id):
+    """Only the registering clinician may access a patient; unowned records are denied."""
+    row = conn.execute(
+        "SELECT 1 FROM patients WHERE id = %s AND created_by = %s",
+        (patient_id, user_id),
+    ).fetchone()
+    if row is None:
+        raise HTTPException(404, "Patient not found")
+
+
+def require_resource_access(conn, resource, resource_id, user_id):
+    """Authorize patient-linked objects before reading or deleting them."""
+    queries = {
+        "image": """SELECT 1 FROM images i JOIN patients p ON p.id = i.patient_id
+                    WHERE i.id = %s AND p.created_by = %s""",
+        "screening": """SELECT 1 FROM screenings s JOIN patients p ON p.id = s.patient_id
+                        WHERE s.id = %s AND p.created_by = %s""",
+        "heatmap": """SELECT 1 FROM heatmaps h
+                      JOIN condition_results cr ON cr.id = h.condition_result_id
+                      JOIN screenings s ON s.id = cr.screening_id
+                      JOIN patients p ON p.id = s.patient_id
+                      WHERE h.id = %s AND p.created_by = %s""",
+    }
+    if conn.execute(queries[resource], (resource_id, user_id)).fetchone() is None:
+        raise HTTPException(404, f"{resource.capitalize()} not found")
+
+
 def patient_out(row):
     patient = dict(row)
     if patient.get("date_of_birth") is not None:
@@ -413,22 +440,8 @@ def list_patients(conn, query=None, user_id=None):
         params.extend([f"%{query}%"] * 2)
 
     if user_id is not None:
-        filters.append(
-            """
-            (
-                p.created_by = %s
-                OR EXISTS (
-                    SELECT 1
-                    FROM screenings s
-                    WHERE
-                        s.patient_id = p.id
-                        AND s.created_by = %s
-                )
-            )
-            """
-        )
-
-        params.extend([user_id] * 2)
+        filters.append("p.created_by = %s")
+        params.append(user_id)
 
     sql = PATIENT_SUMMARY_SQL
 
@@ -598,6 +611,7 @@ def save_image(
     eye,
     data,
     uploaded_at=None,
+    user_id=None,
 ):
     """Process and upload a fundus image.
 
@@ -605,7 +619,10 @@ def save_image(
     fails, attempt to delete the Storage objects.
     """
 
-    get_patient(conn, patient_id)
+    if user_id is not None:
+        require_patient_access(conn, patient_id, user_id)
+    else:
+        get_patient(conn, patient_id)
 
     status, reason = qc.check(data)
 
@@ -858,7 +875,7 @@ def create_screening(
 ):
     """Create a skipped screening or run configured model inference."""
 
-    get_patient(conn, patient_id)
+    require_patient_access(conn, patient_id, user_id)
 
     screening_id = db.next_id_postgres(
         conn,
@@ -1298,6 +1315,7 @@ def list_screenings(
     eye=None,
     result=None,
     created_by=None,
+    owner_id=None,
 ):
     """Retrieve screening history with optional filters."""
 
@@ -1351,6 +1369,10 @@ def list_screenings(
             "s.created_by = %s"
         )
         params.append(created_by)
+
+    if owner_id is not None:
+        filters.append("p.created_by = %s")
+        params.append(owner_id)
 
     sql = SUMMARY_SQL
 
@@ -1415,6 +1437,7 @@ def dashboard_summary(conn, user_id):
     mine = list_screenings(
         conn,
         created_by=user_id,
+        owner_id=user_id,
     )
 
     todays = [
@@ -1429,19 +1452,7 @@ def dashboard_summary(conn, user_id):
         if not item["skipped"]
     ]
 
-    my_patient_ids = {
-        patient["id"]
-        for patient in list_patients(
-            conn,
-            user_id=user_id,
-        )
-    }
-
-    latest = latest_per_eye(
-        item
-        for item in list_screenings(conn)
-        if item["patient_id"] in my_patient_ids
-    )
+    latest = latest_per_eye(list_screenings(conn, owner_id=user_id))
 
     follow_up = {}
 
