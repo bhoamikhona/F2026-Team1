@@ -1,6 +1,6 @@
 .upload__grid {
   display: grid;
-  grid-template-columns: 5fr 7fr;
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: var(--space-5);
   align-items: start;
   margin-top: var(--space-5);
@@ -12,8 +12,22 @@
   gap: var(--space-4);
 }
 
+.upload__left .fundus-preview {
+  width: 34rem;
+  height: 34rem;
+}
+
+.upload__left .fundus-preview__img {
+  object-fit: cover;
+}
+
 @media (max-width: 40em) {
   .upload__grid {
     grid-template-columns: 1fr;
+  }
+
+  .upload__left .fundus-preview {
+    width: 100%;
+    height: auto;
   }
 }

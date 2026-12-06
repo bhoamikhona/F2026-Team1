@@ -77,7 +77,7 @@ in the main README.
 | POST /auth/login                                              | Login                                | The user; sets the session cookie                                          |
 | POST /auth/logout                                             | Sign out                             | Ends the session                                                           |
 | GET /auth/me                                                  | Header                               | The signed-in user                                                         |
-| GET /patients?query=                                          | New screening, History filter        | All patients, sorted by last name, with screening summaries                |
+| GET /patients?query=                                          | New screening, History filter        | Owned patients, sorted by last name, with screening summaries                |
 | GET /patients/next-id                                         | Add patient                          | Preview of the next patient ID                                             |
 | POST /patients                                                | Add patient                          | Registers a patient under the signed-in clinician                          |
 | GET /patients/{id}                                            | Patient page                         | Patient, last encounter, latest screening per eye                          |
@@ -92,7 +92,7 @@ in the main README.
 | GET /screenings/{id}                                          | Results, Screening record            | Screening, patient, image, results, heatmaps, model version                |
 | GET /screenings/{id}/export                                   | Screening record: Export summary     | PDF                                                                        |
 | GET /heatmaps/{id}                                            | Results, Screening record            | Heatmap image                                                              |
-| GET /users/{id}/patients?query=                               | My Patients                          | Patients the user added or screened, with the latest status per eye        |
+| GET /users/{id}/patients?query=                               | My Patients                          | Patients registered by the user, with the latest status per eye        |
 | GET /users/{id}/screenings?query=&patient=&date=&eye=&result= | Dashboard                            | Screenings the user ran, newest first                                      |
 | GET /users/{id}/summary                                       | Dashboard                            | Today's counts, patients to follow up, eyes to rescreen and weekly results |
 | GET /model                                                    | About, Screening record              | Model version and thresholds                                               |
@@ -154,7 +154,7 @@ signed-in clinician. Counts represent individual eye screenings, not
 unique patients.
 
 Follow-up and rescreen lists consider the latest screening records for
-all patients the clinician added or screened, regardless of which
+all patients registered by the clinician, regardless of which
 clinician performed the screening.
 
 A skipped eye is removed from the rescreen list once a newer completed
@@ -163,6 +163,20 @@ skipped eyes.
 
 Weekly results cover today and the preceding six days. Skipped eyes
 are excluded from completed screening counts.
+
+## Patient access control
+
+The registering clinician (`patients.created_by`) owns the patient and may
+access their historical screenings, images, heatmaps and exports. Other
+clinicians and unassigned patients are excluded from lists; direct requests
+for inaccessible records return 404. Screening creation never grants access
+to another clinician's patient. User-specific activity lists and counts also
+filter by screening creator. Review existing unassigned patients manually;
+no ownership is inferred from names or changed automatically.
+
+The image endpoint accepts exactly one multipart `file` per request. The
+client must still warn when it discards files before sending a request.
+Filename-based eye warnings and patient/eye pre-selection are frontend work.
 
 ## Rules the server enforces
 

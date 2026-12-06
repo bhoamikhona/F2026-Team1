@@ -28,7 +28,15 @@
   color: var(--text-secondary);
 }
 
-.history__count {
+.history__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
   margin-top: var(--space-4);
+}
+
+.history__count {
   color: var(--text-secondary);
 }

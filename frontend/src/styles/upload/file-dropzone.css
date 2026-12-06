@@ -23,6 +23,11 @@
   );
 }
 
+.dropzone--error,
+.dropzone--error:hover {
+  border-color: var(--danger);
+}
+
 .dropzone:has(.dropzone__input:focus-visible) {
   outline: 0.2rem solid var(--accent);
   outline-offset: 0.2rem;

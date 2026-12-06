@@ -11,6 +11,7 @@ import {
   Users,
 } from "lucide-react";
 import Card from "../components/Card.jsx";
+import Loader from "../components/Loader.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import ResultChip from "../components/ResultChip.jsx";
 import Table from "../components/Table.jsx";
@@ -272,10 +273,12 @@ function Dashboard() {
 
     apiGet(`/screenings/${latest.id}`)
       .then((screening) => {
-        if (!ignore) setLatestImage(screening.image?.url ?? null);
+        if (!ignore) {
+          setLatestImage({ id: latest.id, url: screening.image?.url ?? null });
+        }
       })
       .catch(() => {
-        if (!ignore) setLatestImage(null);
+        if (!ignore) setLatestImage({ id: latest.id, url: null });
       });
 
     return () => {
@@ -283,7 +286,8 @@ function Dashboard() {
     };
   }, [latest?.id]);
 
-  const fundusSrc = assetUrl(latestImage);
+  const isLoadingImage = Boolean(latest) && latestImage?.id !== latest.id;
+  const fundusSrc = assetUrl(latestImage?.url);
 
   const recentPatients = patients
     .filter((patient) => patient.last_screening_at)
@@ -300,10 +304,6 @@ function Dashboard() {
   });
 
   function renderContent() {
-    if (isLoading) {
-      return <p className="dashboard__empty body-md">Loading dashboard…</p>;
-    }
-
     if (error) {
       return (
         <p className="dashboard__empty body-md">
@@ -459,6 +459,14 @@ function Dashboard() {
           </Card>
         </div>
       </div>
+    );
+  }
+
+  if (isLoading || isLoadingImage) {
+    return (
+      <main className="main dashboard">
+        <Loader label="Loading dashboard" />
+      </main>
     );
   }
 

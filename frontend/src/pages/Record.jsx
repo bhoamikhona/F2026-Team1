@@ -1,10 +1,12 @@
 import { useParams } from "react-router-dom";
 import { CheckCircle2, AlertTriangle, Printer, HelpCircle } from "lucide-react";
 import Button from "../components/Button.jsx";
+import Breadcrumbs from "../components/Breadcrumbs.jsx";
 import Card from "../components/Card.jsx";
 import Chip from "../components/Chip.jsx";
 import ConditionCard from "../components/ConditionCard.jsx";
 import InfoNote from "../components/InfoNote.jsx";
+import Loader from "../components/Loader.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import TextLink from "../components/TextLink.jsx";
 import ConditionDetail from "../components/record/ConditionDetail.jsx";
@@ -36,8 +38,13 @@ function Record() {
   const { id } = useParams();
   const { screening, error, isLoading } = useScreening(id);
 
-  if (isLoading)
-    return <RecordMessage>Loading screening record…</RecordMessage>;
+  if (isLoading) {
+    return (
+      <main className="main record">
+        <Loader label="Loading screening record" />
+      </main>
+    );
+  }
 
   if (error?.status === 404) {
     return <RecordMessage>Screening {id} was not found.</RecordMessage>;
@@ -64,9 +71,18 @@ function Record() {
 
   return (
     <main className="main record">
-      <div>
-        <TextLink to="/history">Back to History</TextLink>
-      </div>
+      <Breadcrumbs
+        items={[
+          { label: "Dashboard", to: "/dashboard" },
+          { label: "History", to: "/history" },
+          {
+            label: patient.full_name,
+            to: `/patients/${patient.id.toLowerCase()}`,
+          },
+          { label: screening.id, to: `/results/${screening.id}` },
+          { label: "Full record" },
+        ]}
+      />
 
       <PageHeader
         title="Screening record"
@@ -134,7 +150,11 @@ function Record() {
             <HeatmapTile
               key={item.condition}
               title={`${CONDITION_LABELS[item.condition]} heatmap`}
-              description={item.heatmap_url ? INFLUENCE[item.result] : "Heatmap unavailable for this result."}
+              description={
+                item.heatmap_url
+                  ? INFLUENCE[item.result]
+                  : "Heatmap unavailable for this result."
+              }
               result={item.result}
               resultLabel={RESULT_LABELS[item.result]}
               imageUrl={assetUrl(item.heatmap_url)}

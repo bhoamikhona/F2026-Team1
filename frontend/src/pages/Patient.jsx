@@ -1,8 +1,9 @@
 import { useParams } from "react-router-dom";
 import { Download, Plus } from "lucide-react";
+import Breadcrumbs from "../components/Breadcrumbs.jsx";
 import Button from "../components/Button.jsx";
-import Chip from "../components/Chip.jsx";
 import InfoNote from "../components/InfoNote.jsx";
+import Loader from "../components/Loader.jsx";
 import Table from "../components/Table.jsx";
 import TextLink from "../components/TextLink.jsx";
 import EyeSummaryCard from "../components/patient/EyeSummaryCard.jsx";
@@ -33,11 +34,17 @@ function Patient() {
     error,
     isLoading,
   } = useApi(`/patients/${encodeURIComponent(id)}`);
-  const { data: screenings } = useApi(
+  const { data: screenings, isLoading: isLoadingScreenings } = useApi(
     `/patients/${encodeURIComponent(id)}/screenings`,
   );
 
-  if (isLoading) return <PatientMessage>Loading patient…</PatientMessage>;
+  if (isLoading || isLoadingScreenings) {
+    return (
+      <main className="main patient">
+        <Loader label="Loading patient" />
+      </main>
+    );
+  }
 
   if (error?.status === 404) {
     return <PatientMessage>Patient {id} was not found.</PatientMessage>;
@@ -55,14 +62,13 @@ function Patient() {
 
   return (
     <main className="main patient">
-      <div className="patient__top">
-        <TextLink to="/history">Back to history</TextLink>
-        <span className="patient__separator" aria-hidden="true">
-          /
-        </span>
-        <span className="patient__label label-mono">Patient dossier:</span>
-        <Chip mono>{patient.id}</Chip>
-      </div>
+      <Breadcrumbs
+        items={[
+          { label: "Dashboard", to: "/dashboard" },
+          { label: "My patients", to: "/patients" },
+          { label: patient.full_name },
+        ]}
+      />
 
       <PatientHeader
         patient={patient}
@@ -77,7 +83,7 @@ function Patient() {
             >
               Export Dossier
             </Button>
-            <Button icon={Plus} to="/upload">
+            <Button icon={Plus} to={`/upload?patient=${patient.id}`}>
               New screening
             </Button>
           </>

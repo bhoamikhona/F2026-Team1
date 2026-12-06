@@ -249,6 +249,7 @@ def patients(
     return service.list_patients(
         conn,
         query,
+        user_id=user["id"],
     )
 
 
@@ -320,6 +321,8 @@ def patient(
 ):
     """Retrieve a patient and their latest screenings."""
 
+    service.require_patient_access(conn, patient_id, user["id"])
+
     return service.patient_detail(
         conn,
         patient_id,
@@ -339,7 +342,7 @@ def patient_screenings(
 ):
     """Retrieve screening history for a patient."""
 
-    service.get_patient(conn, patient_id)
+    service.require_patient_access(conn, patient_id, user["id"])
 
     return service.list_screenings(
         conn,
@@ -366,6 +369,8 @@ def export_patient(
     user: PostgresCurrentUser,
 ):
     """Export a patient dossier as PDF."""
+
+    service.require_patient_access(conn, patient_id, user["id"])
 
     detail = service.patient_detail(
         conn,
@@ -399,7 +404,7 @@ def export_patient(
 async def upload_image(
     conn: PgDb,
     user: PostgresCurrentUser,
-    file: Annotated[UploadFile, File()],
+    file: Annotated[list[UploadFile], File()],
     patient_id: Annotated[str, Form()],
     eye: Annotated[Eye, Form()],
 ):
@@ -409,9 +414,12 @@ async def upload_image(
     transaction fails before it can be committed.
     """
 
+    if len(file) != 1:
+        raise HTTPException(422, "Upload exactly one photo at a time")
+
     maximum_bytes = MAX_UPLOAD_MB * 1024 * 1024
 
-    data = await file.read(
+    data = await file[0].read(
         maximum_bytes + 1
     )
 
@@ -429,6 +437,7 @@ async def upload_image(
         patient_id,
         eye,
         data,
+        user_id=user["id"],
     )
 
     try:
@@ -470,6 +479,8 @@ def image_512(
 ):
     """Return the processed 512px fundus image."""
 
+    service.require_resource_access(conn, "image", image_id, user["id"])
+
     return Response(
         service.image_file(
             conn,
@@ -490,6 +501,8 @@ def image_original(
     user: PostgresCurrentUser,
 ):
     """Return the original fundus image."""
+
+    service.require_resource_access(conn, "image", image_id, user["id"])
 
     return Response(
         service.image_file(
@@ -513,6 +526,8 @@ def discard_image(
 ):
     """Delete an unscreened image."""
 
+    service.require_resource_access(conn, "image", image_id, user["id"])
+
     service.delete_image(
         conn,
         image_id,
@@ -532,6 +547,8 @@ def heatmap(
     user: PostgresCurrentUser,
 ):
     """Return a generated screening heatmap."""
+
+    service.require_resource_access(conn, "heatmap", heatmap_id, user["id"])
 
     return Response(
         service.heatmap_file(
@@ -637,6 +654,7 @@ def history(
         date,
         eye,
         result,
+        owner_id=user["id"],
     )
 
 
@@ -651,6 +669,8 @@ def screening(
     user: PostgresCurrentUser,
 ):
     """Retrieve complete screening results."""
+
+    service.require_resource_access(conn, "screening", screening_id, user["id"])
 
     return service.screening_detail(
         conn,
@@ -676,6 +696,8 @@ def export_screening(
     user: PostgresCurrentUser,
 ):
     """Export a screening summary as PDF."""
+
+    service.require_resource_access(conn, "screening", screening_id, user["id"])
 
     detail = service.screening_detail(
         conn,
@@ -715,7 +737,7 @@ def user_patients(
     user: PostgresCurrentUser,
     query: Optional[str] = None,
 ):
-    """Patients the user added or screened, with the latest result per eye."""
+    """Patients registered by the user, with the latest result per eye."""
 
     own_records(user_id, user)
 
@@ -755,6 +777,7 @@ def user_screenings(
         eye,
         result,
         user_id,
+        owner_id=user_id,
     )
 
 
