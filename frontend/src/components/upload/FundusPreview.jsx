@@ -2,18 +2,15 @@ import { ImageIcon } from "lucide-react";
 import Card from "../Card.jsx";
 import "../../styles/upload/fundus-preview.css";
 
-function FundusPreview({ src }) {
+function FundusPreview({ src, eyeLabel }) {
   return (
-    <Card
-      title="Fundus Preview"
-      aside={src ? "Direct preview" : "Awaiting capture"}
-    >
+    <Card title="Fundus Preview" aside={eyeLabel}>
       <div className="fundus-preview">
         {src ? (
           <img
             className="fundus-preview__img"
             src={src}
-            alt="Uploaded fundus photograph preview"
+            alt={`${eyeLabel} fundus photograph preview`}
           />
         ) : (
           <div className="fundus-preview__empty">
