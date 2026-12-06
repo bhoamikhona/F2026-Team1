@@ -1,5 +1,6 @@
 import { useState } from "react";
 import PageHeader from "../components/PageHeader";
+import Pagination from "../components/Pagination";
 import SearchBar from "../components/SearchBar";
 import Loader from "../components/Loader";
 import Select from "../components/Select";
@@ -8,9 +9,12 @@ import { SCREENING_COLUMNS } from "../data/screeningColumns.js";
 import { useApi } from "../hooks/useApi.js";
 import "../styles/history/history.css";
 
+const PAGE_SIZE = 10;
+
 function History() {
   const [patientId, setPatientId] = useState("");
   const [query, setQuery] = useState("");
+  const [pageState, setPageState] = useState({ key: "", page: 1 });
 
   const { data: patients, isLoading: isLoadingPatients } = useApi("/patients");
 
@@ -24,6 +28,19 @@ function History() {
     error,
     isLoading,
   } = useApi(queryString ? `/screenings?${queryString}` : "/screenings");
+
+  const allScreenings = screenings ?? [];
+  const pageCount = Math.ceil(allScreenings.length / PAGE_SIZE);
+  const page =
+    pageState.key === queryString
+      ? Math.min(pageState.page, pageCount || 1)
+      : 1;
+  const firstIndex = (page - 1) * PAGE_SIZE;
+  const pageRows = allScreenings.slice(firstIndex, firstIndex + PAGE_SIZE);
+
+  function handlePageChange(newPage) {
+    setPageState({ key: queryString, page: newPage });
+  }
 
   const patientOptions = [
     { value: "", label: "All patients" },
@@ -69,13 +86,22 @@ function History() {
         <Table
           label="Past screenings"
           columns={SCREENING_COLUMNS}
-          rows={screenings}
+          rows={pageRows}
           rowHref={(row) => `/results/${row.id}`}
         />
-        <p className="history__count mono-meta">
-          Showing {screenings.length}{" "}
-          {screenings.length === 1 ? "screening" : "screenings"}
-        </p>
+        <div className="history__footer">
+          <p className="history__count mono-meta">
+            Showing {firstIndex + 1}–{firstIndex + pageRows.length} of{" "}
+            {allScreenings.length}{" "}
+            {allScreenings.length === 1 ? "screening" : "screenings"}
+          </p>
+          <Pagination
+            page={page}
+            pageCount={pageCount}
+            onPageChange={handlePageChange}
+            label="Screening pages"
+          />
+        </div>
       </>
     );
   }
