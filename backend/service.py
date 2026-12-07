@@ -32,10 +32,13 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "scripts"))
 
 import quality_check as qc
+import eye_view_check
 from preprocess_images import TARGET_SIZE, crop_fundus
 
 
 logger = logging.getLogger(__name__)
+
+UPLOAD_REASONS = {**qc.REASONS, **eye_view_check.REASONS}
 
 EYES = ("right", "left")
 
@@ -567,7 +570,7 @@ def image_out(row):
         "height": row["height"],
         "quality_status": row["quality_status"],
         "quality_reason": row["quality_reason"],
-        "quality_message": qc.REASONS.get(
+        "quality_message": UPLOAD_REASONS.get(
             row["quality_reason"]
         ),
         "uploaded_at": row["uploaded_at"],
@@ -625,6 +628,8 @@ def save_image(
         get_patient(conn, patient_id)
 
     status, reason = qc.check(data)
+    if status == "passed":
+        status, reason = eye_view_check.check(data)
 
     image_id = db.next_id_postgres(
         conn,
