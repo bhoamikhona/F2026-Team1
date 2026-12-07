@@ -1,14 +1,24 @@
-"""Upload check for the DUAL app: does the photo show the full fundus?
+"""Upload check for the DUAL app: does the photo have a camera border?
 
-The model was trained on full fundus photos: a round image of the retina with
-the camera's dark (or white) border around it. A close-up crop of the optic
-disc, like the ACRIMA photos, has retina in the corners instead of border. The
-model is near chance on those photos, so the app rejects them at upload.
+This is a border check, not a close-up detector. It looks for the dark (or
+white) camera border that a full fundus photo has around the round image of
+the retina. A close-up crop of the optic disc, like the ACRIMA photos, has
+retina in the corners instead of border, so it fails this check.
+
+Why: the model was trained on full fundus photos and is near chance on the
+ACRIMA close-ups (AUROC 0.51). See documents/evaluation/acrima_investigation.md
+for that finding.
 
 Rule: look at the four corners of the photo. A corner counts as border when it
 is almost black or almost white. The photo passes when at least 3 of the 4
 corners are border.
-    cropped   fewer than 3 corners are border (a close-up, not a full view)
+    cropped   fewer than 3 corners are border (no camera border found)
+
+Limitation: the check only sees the corners, not what is inside the photo. A
+close-up with a black border added around it passes. Tested on ACRIMA: all
+705 crops fail as they are, and all 705 pass once padded with black (even a
+border 3% of the shorter side). So it catches unpadded crops like ACRIMA's,
+not padded ones.
 
 This runs after quality_check.py and only in the app, never in the evaluation
 pipeline, so it does not change which test images are scored.

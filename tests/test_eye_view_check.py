@@ -73,6 +73,12 @@ def test_three_border_corners_pass():
     assert ev.check(png(img)) == ("passed", None)
 
 
+def test_padded_close_up_passes_known_limitation():
+    # border check only: a close-up with a black border added passes (see docstring)
+    img = cv2.copyMakeBorder(close_up(), 12, 12, 12, 12, cv2.BORDER_CONSTANT, value=0)
+    assert ev.check(png(img)) == ("passed", None)
+
+
 def test_unreadable_file():
     assert ev.check(b"not a photo") == ("failed", "unreadable")
     assert ev.check(b"") == ("failed", "unreadable")

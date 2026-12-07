@@ -12,4 +12,5 @@
 !backend/model_artifacts/frozen_settings.json
 !scripts/
 !scripts/quality_check.py
+!scripts/eye_view_check.py
 !scripts/preprocess_images.py
