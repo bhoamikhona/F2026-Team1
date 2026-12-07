@@ -13,7 +13,7 @@ COPY src/ ./src/
 RUN pip install --no-cache-dir -r requirements-onnx.txt
 
 COPY backend/ ./backend/
-COPY scripts/quality_check.py scripts/preprocess_images.py ./scripts/
+COPY scripts/quality_check.py scripts/eye_view_check.py scripts/preprocess_images.py ./scripts/
 
 EXPOSE 8080
 
