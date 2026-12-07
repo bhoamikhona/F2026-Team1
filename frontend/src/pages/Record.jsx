@@ -1,5 +1,11 @@
 import { useParams } from "react-router-dom";
-import { CheckCircle2, AlertTriangle, Printer, HelpCircle } from "lucide-react";
+import {
+  CheckCircle2,
+  AlertTriangle,
+  Printer,
+  HelpCircle,
+  Plus,
+} from "lucide-react";
 import Button from "../components/Button.jsx";
 import Breadcrumbs from "../components/Breadcrumbs.jsx";
 import Card from "../components/Card.jsx";
@@ -7,6 +13,7 @@ import Chip from "../components/Chip.jsx";
 import ConditionCard from "../components/ConditionCard.jsx";
 import InfoNote from "../components/InfoNote.jsx";
 import Loader from "../components/Loader.jsx";
+import PatientStrip from "../components/PatientStrip.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import TextLink from "../components/TextLink.jsx";
 import ConditionDetail from "../components/record/ConditionDetail.jsx";
@@ -84,32 +91,35 @@ function Record() {
         ]}
       />
 
-      <PageHeader
-        title="Screening record"
-        subtitle={
-          <span className="record__meta">
-            <span className="record__id mono-meta">{screening.id}</span>
-            <span>{formatDateTime(screening.created_at)}</span>
-            <span>
-              Patient:{" "}
-              <TextLink to={`/patients/${patient.id.toLowerCase()}`} accent>
-                {patient.full_name}, {patient.id}
-              </TextLink>
-            </span>
-            <span>Eye: {EYE_LABELS[eye]}</span>
-            <span>Model version: {model_version.id}</span>
-          </span>
-        }
-        actions={
-          <Button
-            variant="secondary"
-            icon={Printer}
-            href={assetUrl(`/screenings/${screening.id}/export`)}
-          >
-            Export summary
-          </Button>
-        }
-      />
+      <PageHeader title="Screening record" />
+
+      <PatientStrip
+        name={patient.full_name}
+        items={[
+          {
+            label: "Patient",
+            value:
+              patient.age == null
+                ? patient.full_name
+                : `${patient.full_name}, ${patient.age}`,
+          },
+          { label: "Patient ID", value: patient.id },
+          { label: "Eye", value: EYE_LABELS[eye] },
+          { label: "Date", value: formatDateTime(screening.created_at) },
+          { label: "Screening ID", value: screening.id },
+        ]}
+      >
+        <Button
+          variant="secondary"
+          icon={Printer}
+          href={assetUrl(`/screenings/${screening.id}/export`)}
+        >
+          Export summary
+        </Button>
+        <Button icon={Plus} to={`/upload?patient=${patient.id}`}>
+          New screening
+        </Button>
+      </PatientStrip>
 
       <div className="record__quality">
         {qualityPassed ? (

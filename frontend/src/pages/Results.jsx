@@ -6,7 +6,7 @@ import ConditionCard from "../components/ConditionCard.jsx";
 import InfoNote from "../components/InfoNote.jsx";
 import Loader from "../components/Loader.jsx";
 import ResultChip from "../components/ResultChip.jsx";
-import SummaryStrip from "../components/SummaryStrip.jsx";
+import PatientStrip from "../components/PatientStrip.jsx";
 import TextLink from "../components/TextLink.jsx";
 import HeatmapPanel from "../components/results/HeatmapPanel.jsx";
 import RiskSummary from "../components/results/RiskSummary.jsx";
@@ -88,22 +88,21 @@ function Results() {
         findings.
       </Banner>
 
-      <SummaryStrip
-        variant="panel"
+      <PatientStrip
+        name={patient.full_name}
         items={[
           {
             label: "Patient",
-            value: (
-              <TextLink to={`/patients/${patient.id.toLowerCase()}`} accent>
-                {patient.full_name}, {patient.id}
-              </TextLink>
-            ),
+            value:
+              patient.age == null
+                ? patient.full_name
+                : `${patient.full_name}, ${patient.age}`,
           },
+          { label: "Patient ID", value: patient.id },
           { label: "Eye", value: EYE_LABELS[eye] },
           { label: "Date", value: formatDate(screening.created_at) },
-          { label: "Screening ID", value: screening.id, tag: true },
+          { label: "Screening ID", value: screening.id },
         ]}
-        asideLabel="Overall result:"
       >
         <ResultChip result={screening.overall_result} />
         <TextLink
@@ -113,7 +112,7 @@ function Results() {
         >
           View full record
         </TextLink>
-      </SummaryStrip>
+      </PatientStrip>
 
       <div className="results__layout">
         <HeatmapPanel photoUrl={assetUrl(image.url)} conditions={conditions} />
