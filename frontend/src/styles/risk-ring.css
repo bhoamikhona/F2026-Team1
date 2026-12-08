@@ -28,6 +28,16 @@
   stroke-linecap: round;
 }
 
+.risk-ring__marker-halo {
+  stroke: var(--bg-panel);
+  stroke-width: 3;
+}
+
+.risk-ring__marker-line {
+  stroke: var(--text-primary);
+  stroke-width: 1.4;
+}
+
 .risk-ring__value {
   font-size: 1.4rem;
   font-weight: 600;

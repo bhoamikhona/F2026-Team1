@@ -10,6 +10,10 @@
   gap: var(--space-4);
 }
 
+.results__muted {
+  color: var(--text-secondary);
+}
+
 .results__layout {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -21,6 +25,37 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.results__overall {
+  color: var(--text-secondary);
+}
+
+.results__overall-value--refer {
+  color: var(--danger);
+}
+
+.results__overall-value--uncertain {
+  color: var(--warning);
+}
+
+.results__overall-value--no_concern {
+  color: var(--success);
+}
+
+.results__condition {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.results__ring .risk-ring {
+  width: 8rem;
+  height: 8rem;
+}
+
+.results__ring .risk-ring__value {
+  font-size: 1.6rem;
 }
 
 @media (max-width: 64em) {
