@@ -1,5 +1,6 @@
 import { useParams } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
+import { FileText, UserRound } from "lucide-react";
+import Button from "../components/Button.jsx";
 import Breadcrumbs from "../components/Breadcrumbs.jsx";
 import Card from "../components/Card.jsx";
 import Loader from "../components/Loader.jsx";
@@ -97,13 +98,16 @@ function Results() {
           { label: "Screening ID", value: screening.id },
         ]}
       >
-        <TextLink
-          to={`/results/${screening.id}/record`}
-          trailingIcon={ChevronRight}
-          strong
+        <Button
+          variant="secondary"
+          icon={UserRound}
+          to={`/patients/${patient.id.toLowerCase()}`}
         >
+          View patient
+        </Button>
+        <Button icon={FileText} to={`/results/${screening.id}/record`}>
           View full record
-        </TextLink>
+        </Button>
       </PatientStrip>
 
       <div className="results__layout">
