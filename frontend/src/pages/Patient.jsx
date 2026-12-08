@@ -4,15 +4,24 @@ import Breadcrumbs from "../components/Breadcrumbs.jsx";
 import Button from "../components/Button.jsx";
 import InfoNote from "../components/InfoNote.jsx";
 import Loader from "../components/Loader.jsx";
+import PatientStrip from "../components/PatientStrip.jsx";
 import Table from "../components/Table.jsx";
 import TextLink from "../components/TextLink.jsx";
 import EyeSummaryCard from "../components/patient/EyeSummaryCard.jsx";
-import PatientHeader from "../components/patient/PatientHeader.jsx";
 import { PATIENT_SCREENING_COLUMNS } from "../data/screeningColumns.js";
 import { useApi } from "../hooks/useApi.js";
 import { assetUrl } from "../services/api.js";
 import { formatDate } from "../utils/format.js";
 import "../styles/patient/patient.css";
+
+const SEX_LABELS = { female: "Female", male: "Male", other: "Other" };
+
+function getEyesScreened(latest) {
+  if (latest.right && latest.left) return "Both";
+  if (latest.right) return "Right only";
+  if (latest.left) return "Left only";
+  return "None";
+}
 
 function PatientMessage({ children }) {
   return (
@@ -70,25 +79,31 @@ function Patient() {
         ]}
       />
 
-      <PatientHeader
-        patient={patient}
-        lastEncounter={last_encounter ? formatDate(last_encounter) : null}
-        protocolComplete={Boolean(latest.right && latest.left)}
-        actions={
-          <>
-            <Button
-              variant="secondary"
-              icon={Download}
-              href={assetUrl(`/patients/${patient.id}/export`)}
-            >
-              Export Dossier
-            </Button>
-            <Button icon={Plus} to={`/upload?patient=${patient.id}`}>
-              New screening
-            </Button>
-          </>
-        }
-      />
+      <PatientStrip
+        name={patient.full_name}
+        items={[
+          { label: "Patient", value: patient.full_name },
+          { label: "Patient ID", value: patient.id },
+          { label: "Age", value: patient.age ?? "—" },
+          { label: "Sex", value: SEX_LABELS[patient.sex] ?? "—" },
+          { label: "Eyes screened", value: getEyesScreened(latest) },
+          {
+            label: "Last encounter",
+            value: last_encounter ? formatDate(last_encounter) : "None yet",
+          },
+        ]}
+      >
+        <Button
+          variant="secondary"
+          icon={Download}
+          href={assetUrl(`/patients/${patient.id}/export`)}
+        >
+          Export Dossier
+        </Button>
+        <Button icon={Plus} to={`/upload?patient=${patient.id}`}>
+          New screening
+        </Button>
+      </PatientStrip>
 
       <section className="patient__section">
         <h2 className="h2">Latest Bilateral Comparison</h2>
