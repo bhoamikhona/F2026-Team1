@@ -1,0 +1,58 @@
+{
+  "images": 705,
+  "auroc": {
+    "current": 0.5097986335850413,
+    "size_equalized": 0.4984799450818868,
+    "half_scale": 0.6575463371579877
+  },
+  "within_label_spearman_width_logit": {
+    "current": {
+      "normal": -0.37920849666227985,
+      "glaucoma": -0.21577939272711674
+    },
+    "size_equalized": {
+      "normal": -0.37081906589871483,
+      "glaucoma": -0.1823080298119996
+    },
+    "half_scale": {
+      "normal": 0.11852146336582467,
+      "glaucoma": 0.09960110995526499
+    }
+  },
+  "half_scale_change": {
+    "normal": {
+      "median": 0.24948841333389282,
+      "spearman_width_change": 0.4771055357964882
+    },
+    "glaucoma": {
+      "median": 1.8026421666145325,
+      "spearman_width_change": 0.30141744219831085
+    }
+  },
+  "glaucoma_width_groups": {
+    "narrower_than_all_normal": {
+      "n": 25,
+      "median_half_scale_change": 0.2152562141418457
+    },
+    "within_normal_range": {
+      "n": 168,
+      "median_half_scale_change": 1.4123730063438416,
+      "auroc_vs_all_normal": {
+        "current": 0.5233857296964093,
+        "half_scale": 0.635479272615195
+      }
+    },
+    "wider_than_all_normal": {
+      "n": 203,
+      "median_half_scale_change": 2.465729236602783,
+      "auroc_vs_all_normal": {
+        "current": 0.4653657914454701,
+        "half_scale": 0.6691536340013073
+      }
+    }
+  },
+  "normal_width_range": [
+    265,
+    652
+  ]
+}
