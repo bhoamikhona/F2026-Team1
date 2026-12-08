@@ -27,6 +27,22 @@
   gap: var(--space-4);
 }
 
+.results__overall {
+  color: var(--text-secondary);
+}
+
+.results__overall-value--refer {
+  color: var(--danger);
+}
+
+.results__overall-value--uncertain {
+  color: var(--warning);
+}
+
+.results__overall-value--no_concern {
+  color: var(--success);
+}
+
 .results__condition {
   display: flex;
   align-items: center;

@@ -11,7 +11,7 @@ import HeatmapPanel from "../components/results/HeatmapPanel.jsx";
 import { useScreening } from "../hooks/useScreening.js";
 import { assetUrl } from "../services/api.js";
 import "../styles/results/results.css";
-import { EYE_LABELS, CONDITION_LABELS } from "../data/labels.js";
+import { EYE_LABELS, CONDITION_LABELS, RESULT_LABELS } from "../data/labels.js";
 import { formatDate } from "../utils/format.js";
 
 function toPercent(value) {
@@ -97,7 +97,6 @@ function Results() {
           { label: "Screening ID", value: screening.id },
         ]}
       >
-        <ResultChip result={screening.overall_result} />
         <TextLink
           to={`/results/${screening.id}/record`}
           trailingIcon={ChevronRight}
@@ -111,6 +110,15 @@ function Results() {
         <HeatmapPanel photoUrl={assetUrl(image.url)} conditions={conditions} />
 
         <div className="results__conditions">
+          <h2 className="h3 results__overall">
+            Overall result:{" "}
+            <span
+              className={`results__overall-value results__overall-value--${screening.overall_result}`}
+            >
+              {RESULT_LABELS[screening.overall_result]}
+            </span>
+          </h2>
+
           {conditions.map((item) => {
             const direction =
               item.calibrated_score >= item.threshold ? "Above" : "Below";
