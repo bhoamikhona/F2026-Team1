@@ -1,23 +1,23 @@
 import { useParams } from "react-router-dom";
-import { ChevronRight } from "lucide-react";
-import Banner from "../components/Banner.jsx";
+import { FileText, UserRound } from "lucide-react";
+import Button from "../components/Button.jsx";
 import Breadcrumbs from "../components/Breadcrumbs.jsx";
-import ConditionCard from "../components/ConditionCard.jsx";
-import InfoNote from "../components/InfoNote.jsx";
+import Card from "../components/Card.jsx";
 import Loader from "../components/Loader.jsx";
+import PatientStrip from "../components/PatientStrip.jsx";
 import ResultChip from "../components/ResultChip.jsx";
-import SummaryStrip from "../components/SummaryStrip.jsx";
+import RiskRing from "../components/RiskRing.jsx";
 import TextLink from "../components/TextLink.jsx";
 import HeatmapPanel from "../components/results/HeatmapPanel.jsx";
-import RiskSummary from "../components/results/RiskSummary.jsx";
 import { useScreening } from "../hooks/useScreening.js";
 import { assetUrl } from "../services/api.js";
 import "../styles/results/results.css";
-import { EYE_LABELS, CONDITION_LABELS } from "../data/labels.js";
+import { EYE_LABELS, CONDITION_LABELS, RESULT_LABELS } from "../data/labels.js";
 import { formatDate } from "../utils/format.js";
 
-const UNCERTAIN_MESSAGE =
-  "Low image quality or the model is uncertain. Please refer for a full eye examination.";
+function toPercent(value) {
+  return `${Math.round(value * 100)}%`;
+}
 
 function ResultsMessage({ children }) {
   return (
@@ -62,7 +62,7 @@ function Results() {
     );
   }
 
-  const { patient, eye, image, model_version } = screening;
+  const { patient, eye, image } = screening;
   const conditions = screening.conditions.map((item) => ({
     ...item,
     heatmap_url: assetUrl(item.heatmap_url),
@@ -82,61 +82,86 @@ function Results() {
         ]}
       />
 
-      <Banner title="Triage, not diagnosis">
-        This screening tool assists qualified practitioners in prioritizing
-        clinical evaluations. It does not provide definitive diagnostic
-        findings.
-      </Banner>
-
-      <SummaryStrip
-        variant="panel"
+      <PatientStrip
+        name={patient.full_name}
         items={[
           {
             label: "Patient",
-            value: (
-              <TextLink to={`/patients/${patient.id.toLowerCase()}`} accent>
-                {patient.full_name}, {patient.id}
-              </TextLink>
-            ),
+            value:
+              patient.age == null
+                ? patient.full_name
+                : `${patient.full_name}, ${patient.age}`,
           },
+          { label: "Patient ID", value: patient.id },
           { label: "Eye", value: EYE_LABELS[eye] },
           { label: "Date", value: formatDate(screening.created_at) },
-          { label: "Screening ID", value: screening.id, tag: true },
+          { label: "Screening ID", value: screening.id },
         ]}
-        asideLabel="Overall result:"
       >
-        <ResultChip result={screening.overall_result} />
-        <TextLink
-          to={`/results/${screening.id}/record`}
-          trailingIcon={ChevronRight}
-          strong
+        <Button
+          variant="secondary"
+          icon={UserRound}
+          to={`/patients/${patient.id.toLowerCase()}`}
         >
+          View patient
+        </Button>
+        <Button icon={FileText} to={`/results/${screening.id}/record`}>
           View full record
-        </TextLink>
-      </SummaryStrip>
+        </Button>
+      </PatientStrip>
 
       <div className="results__layout">
         <HeatmapPanel photoUrl={assetUrl(image.url)} conditions={conditions} />
 
         <div className="results__conditions">
-          {conditions.map((item) => (
-            <ConditionCard
-              key={item.condition}
-              condition={CONDITION_LABELS[item.condition]}
-              result={item.result}
+          <h2 className="h3 results__overall">
+            Overall result:{" "}
+            <span
+              className={`results__overall-value results__overall-value--${screening.overall_result}`}
             >
-              {item.result === "uncertain" ? (
-                <InfoNote variant="tile">{UNCERTAIN_MESSAGE}</InfoNote>
-              ) : (
-                <RiskSummary
-                  score={item.calibrated_score}
-                  threshold={item.threshold}
-                  result={item.result}
-                  isExample={model_version.is_mock}
-                />
-              )}
-            </ConditionCard>
-          ))}
+              {RESULT_LABELS[screening.overall_result]}
+            </span>
+          </h2>
+
+          {conditions.map((item) => {
+            const direction =
+              item.calibrated_score >= item.threshold ? "Above" : "Below";
+
+            return (
+              <Card
+                key={item.condition}
+                title={CONDITION_LABELS[item.condition]}
+                aside={<ResultChip result={item.result} />}
+              >
+                {item.calibrated_score == null ? (
+                  <p className="body-rg results__muted">{item.flag_reason}</p>
+                ) : (
+                  <div className="results__condition">
+                    <div className="results__ring">
+                      <RiskRing
+                        value={item.calibrated_score}
+                        result={item.result}
+                        marker={item.threshold}
+                      />
+                    </div>
+                    <div>
+                      <p className="body-semibold">
+                        Risk {toPercent(item.calibrated_score)}
+                      </p>
+                      <p className="body-rg results__muted">
+                        {direction} the {toPercent(item.threshold)} referral
+                        threshold
+                        {item.result === "uncertain"
+                          ? ", result uncertain"
+                          : ""}
+                        .
+                      </p>
+                    </div>
+                  </div>
+                )}
+              </Card>
+            );
+          })}
         </div>
       </div>
     </main>
