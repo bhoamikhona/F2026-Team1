@@ -1,3 +1,4 @@
+import { formatScore } from "../utils/format.js";
 import "../styles/risk-ring.css";
 
 const TONES = {
@@ -12,7 +13,8 @@ function getPoint(fraction, radius) {
 }
 
 function RiskRing({ value, result, marker, label = "Calibrated risk" }) {
-  const percent = Math.round(Math.min(Math.max(value, 0), 1) * 100);
+  const score = Math.min(Math.max(value, 0), 1);
+  const percent = formatScore(score);
   const fraction = marker == null ? null : Math.min(Math.max(marker, 0), 1);
   const inner = fraction == null ? null : getPoint(fraction, 14.8);
   const outer = fraction == null ? null : getPoint(fraction, 18);
@@ -21,18 +23,18 @@ function RiskRing({ value, result, marker, label = "Calibrated risk" }) {
     <div
       className={`risk-ring risk-ring--${TONES[result]}`}
       role="img"
-      aria-label={`${label} ${percent} percent`}
+      aria-label={`${label} ${percent}`}
     >
       <svg className="risk-ring__svg" viewBox="0 0 36 36" aria-hidden="true">
         <circle className="risk-ring__track" cx="18" cy="18" r="16.4" />
-        {percent > 0 && (
+        {score > 0 && (
           <circle
             className="risk-ring__arc"
             cx="18"
             cy="18"
             r="16.4"
             pathLength="100"
-            strokeDasharray={`${percent} 100`}
+            strokeDasharray={`${score * 100} 100`}
           />
         )}
         {fraction != null && (
@@ -55,7 +57,7 @@ function RiskRing({ value, result, marker, label = "Calibrated risk" }) {
         )}
       </svg>
       <span className="risk-ring__value label-mono" aria-hidden="true">
-        {percent}%
+        {percent}
       </span>
     </div>
   );
