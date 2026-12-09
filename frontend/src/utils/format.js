@@ -17,3 +17,7 @@ export function formatDateTime(iso) {
     timeZoneName: "short",
   });
 }
+
+export function formatScore(value) {
+  return `${(value * 100).toFixed(2)}%`;
+}
