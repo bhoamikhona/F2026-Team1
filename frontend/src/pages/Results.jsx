@@ -13,11 +13,7 @@ import { useScreening } from "../hooks/useScreening.js";
 import { assetUrl } from "../services/api.js";
 import "../styles/results/results.css";
 import { EYE_LABELS, CONDITION_LABELS, RESULT_LABELS } from "../data/labels.js";
-import { formatDate } from "../utils/format.js";
-
-function toPercent(value) {
-  return `${Math.round(value * 100)}%`;
-}
+import { formatDate, formatScore } from "../utils/format.js";
 
 function ResultsMessage({ children }) {
   return (
@@ -146,10 +142,10 @@ function Results() {
                     </div>
                     <div>
                       <p className="body-semibold">
-                        Risk {toPercent(item.calibrated_score)}
+                        Risk {formatScore(item.calibrated_score)}
                       </p>
                       <p className="body-rg results__muted">
-                        {direction} the {toPercent(item.threshold)} referral
+                        {direction} the {formatScore(item.threshold)} referral
                         threshold
                         {item.result === "uncertain"
                           ? ", result uncertain"
