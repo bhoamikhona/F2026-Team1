@@ -1,4 +1,5 @@
-import { ChevronRight } from "lucide-react";
+import { ScanEye, Plus } from "lucide-react";
+import Button from "../Button.jsx";
 import Card from "../Card.jsx";
 import ResultChip from "../ResultChip.jsx";
 import TextLink from "../TextLink.jsx";
@@ -10,8 +11,8 @@ import { formatDate } from "../../utils/format.js";
 import "../../styles/patient/eye-summary-card.css";
 
 const EYES = {
-  right: { badge: "OD", title: "Right eye (OD)" },
-  left: { badge: "OS", title: "Left eye (OS)" },
+  right: { badge: "OD", title: "Right eye (OD)", name: "right eye" },
+  left: { badge: "OS", title: "Left eye (OS)", name: "left eye" },
 };
 
 function getAttention(screening) {
@@ -22,23 +23,23 @@ function getAttention(screening) {
   if (focus) {
     return {
       imageUrl: assetUrl(focus.heatmap_url ?? screening.image?.url),
-      eyebrow: "Model attention (Grad-CAM)",
+      eyebrow: "Heatmap (Grad-CAM)",
       title: `${CONDITION_LABELS[focus.condition]} heatmap`,
-      description: focus.flag_reason,
+      description: `Shows what influenced the ${CONDITION_LABELS[focus.condition].toLowerCase()} score, not where disease is.`,
     };
   }
 
   return {
     imageUrl: assetUrl(screening.image?.url),
-    eyebrow: "Original photo (color fundus)",
+    eyebrow: "Original photo",
     title: "No referral findings",
     description:
       "Cataract and glaucoma are both below their referral thresholds.",
   };
 }
 
-function EyeSummaryCard({ eye, screening }) {
-  const { badge, title } = EYES[eye];
+function EyeSummaryCard({ eye, screening, patientId }) {
+  const { badge, title, name } = EYES[eye];
 
   return (
     <Card>
@@ -66,9 +67,8 @@ function EyeSummaryCard({ eye, screening }) {
               <TriageTile
                 key={item.condition}
                 label={CONDITION_LABELS[item.condition]}
-                score={
-                  item.result === "uncertain" ? null : item.calibrated_score
-                }
+                score={item.calibrated_score}
+                threshold={item.threshold}
                 result={item.result}
               />
             ))}
@@ -77,20 +77,29 @@ function EyeSummaryCard({ eye, screening }) {
           <AttentionPanel {...getAttention(screening)} />
 
           <footer className="eye-summary__footer">
-            <TextLink
-              to={`/results/${screening.id}/record`}
-              trailingIcon={ChevronRight}
-              strong
-              accent
-            >
+            <TextLink to={`/results/${screening.id}`} strong>
+              View result
+            </TextLink>
+            <span className="eye-summary__divider" aria-hidden="true" />
+            <TextLink to={`/results/${screening.id}/record`} strong>
               View full record
             </TextLink>
           </footer>
         </>
       ) : (
-        <p className="eye-summary__empty body-rg">
-          This eye has not been screened for this patient.
-        </p>
+        <div className="eye-summary__empty">
+          <ScanEye size={32} aria-hidden />
+          <p className="body-rg">
+            This eye has not been screened for this patient.
+          </p>
+          <Button
+            variant="secondary"
+            icon={Plus}
+            to={`/upload?patient=${patientId}`}
+          >
+            Screen {name}
+          </Button>
+        </div>
       )}
     </Card>
   );
