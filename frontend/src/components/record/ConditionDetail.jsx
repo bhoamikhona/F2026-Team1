@@ -1,5 +1,6 @@
 import InfoNote from "../InfoNote.jsx";
 import Meter from "../Meter.jsx";
+import { formatScore } from "../../utils/format.js";
 import "../../styles/record/condition-detail.css";
 
 function ConditionDetail({ item, isExample = false }) {
@@ -9,7 +10,7 @@ function ConditionDetail({ item, isExample = false }) {
     return <InfoNote title="Why it was flagged">{flag_reason}</InfoNote>;
   }
 
-  const points = Math.round(Math.abs(calibrated_score - threshold) * 100);
+  const points = (Math.abs(calibrated_score - threshold) * 100).toFixed(2);
   const direction = calibrated_score >= threshold ? "above" : "below";
 
   return (
@@ -20,7 +21,7 @@ function ConditionDetail({ item, isExample = false }) {
           <p
             className={`condition-detail__value condition-detail__value--${result}`}
           >
-            {calibrated_score.toFixed(isExample ? 2 : 6)}
+            {formatScore(calibrated_score)}
           </p>
           <Meter
             value={calibrated_score}
@@ -35,7 +36,7 @@ function ConditionDetail({ item, isExample = false }) {
           <p className="condition-detail__threshold">
             <span className="label-mono">Threshold</span>
             <span className="mono-meta">
-              {threshold.toFixed(isExample ? 2 : 6)}
+              {formatScore(threshold)}
               {isExample && " (example)"}
             </span>
           </p>
