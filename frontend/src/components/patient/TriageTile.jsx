@@ -1,5 +1,6 @@
 import Meter from "../Meter.jsx";
 import ResultChip from "../ResultChip.jsx";
+import { formatScore } from "../../utils/format.js";
 import "../../styles/patient/triage-tile.css";
 
 function TriageTile({ label, score, threshold, result }) {
@@ -10,9 +11,7 @@ function TriageTile({ label, score, threshold, result }) {
       <p className="triage-tile__label label-mono">{label}</p>
 
       <div className="triage-tile__row">
-        <p className="mono-score">
-          {hasScore ? `${Math.round(score * 100)}%` : "—"}
-        </p>
+        <p className="mono-score">{hasScore ? formatScore(score) : "—"}</p>
         {result && <ResultChip result={result} />}
       </div>
 
