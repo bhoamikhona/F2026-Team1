@@ -3,7 +3,6 @@ import { useParams } from "react-router-dom";
 import { Download, Plus } from "lucide-react";
 import Breadcrumbs from "../components/Breadcrumbs.jsx";
 import Button from "../components/Button.jsx";
-import InfoNote from "../components/InfoNote.jsx";
 import Loader from "../components/Loader.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import Pagination from "../components/Pagination.jsx";
@@ -134,11 +133,6 @@ function Patient() {
           patientId={patient.id}
         />
       </div>
-
-      <InfoNote>
-        Each eye is screened, processed, and reported separately to adhere to
-        standard bilateral clinical auditing protocols.
-      </InfoNote>
 
       <section className="patient__section">
         <h2 className="h2">All screenings for this patient</h2>
