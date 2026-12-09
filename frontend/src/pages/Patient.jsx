@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { useParams } from "react-router-dom";
 import { Download, Plus } from "lucide-react";
 import Breadcrumbs from "../components/Breadcrumbs.jsx";
 import Button from "../components/Button.jsx";
 import InfoNote from "../components/InfoNote.jsx";
 import Loader from "../components/Loader.jsx";
+import PageHeader from "../components/PageHeader.jsx";
+import Pagination from "../components/Pagination.jsx";
 import PatientStrip from "../components/PatientStrip.jsx";
 import Table from "../components/Table.jsx";
 import TextLink from "../components/TextLink.jsx";
@@ -13,6 +16,8 @@ import { useApi } from "../hooks/useApi.js";
 import { assetUrl } from "../services/api.js";
 import { formatDate } from "../utils/format.js";
 import "../styles/patient/patient.css";
+
+const PAGE_SIZE = 5;
 
 const SEX_LABELS = { female: "Female", male: "Male", other: "Other" };
 
@@ -37,6 +42,7 @@ function PatientMessage({ children }) {
 function Patient() {
   const { id: rawId } = useParams();
   const id = rawId?.toUpperCase();
+  const [page, setPage] = useState(1);
 
   const {
     data: detail,
@@ -68,6 +74,11 @@ function Patient() {
   }
 
   const { patient, last_encounter, latest } = detail;
+  const allScreenings = screenings ?? [];
+  const pageCount = Math.ceil(allScreenings.length / PAGE_SIZE);
+  const currentPage = Math.min(page, pageCount || 1);
+  const firstIndex = (currentPage - 1) * PAGE_SIZE;
+  const pageRows = allScreenings.slice(firstIndex, firstIndex + PAGE_SIZE);
 
   return (
     <main className="main patient">
@@ -78,6 +89,8 @@ function Patient() {
           { label: patient.full_name },
         ]}
       />
+
+      <PageHeader title="Patient profile" />
 
       <PatientStrip
         name={patient.full_name}
@@ -106,15 +119,20 @@ function Patient() {
       </PatientStrip>
 
       <section className="patient__section">
-        <h2 className="h2">Latest Bilateral Comparison</h2>
-        <p className="patient__section-hint body-rg">
-          Most recent screening for each eye.
-        </p>
+        <h2 className="h2">Latest Bilateral Screenings</h2>
       </section>
 
       <div className="patient__eyes">
-        <EyeSummaryCard eye="right" screening={latest.right} />
-        <EyeSummaryCard eye="left" screening={latest.left} />
+        <EyeSummaryCard
+          eye="right"
+          screening={latest.right}
+          patientId={patient.id}
+        />
+        <EyeSummaryCard
+          eye="left"
+          screening={latest.left}
+          patientId={patient.id}
+        />
       </div>
 
       <InfoNote>
@@ -124,18 +142,27 @@ function Patient() {
 
       <section className="patient__section">
         <h2 className="h2">All screenings for this patient</h2>
-        {screenings && screenings.length > 0 ? (
+        {allScreenings.length > 0 ? (
           <>
             <Table
               label="All screenings for this patient"
               columns={PATIENT_SCREENING_COLUMNS}
-              rows={screenings}
+              rows={pageRows}
               rowHref={(row) => `/results/${row.id}`}
             />
-            <p className="patient__count mono-meta">
-              {screenings.length}{" "}
-              {screenings.length === 1 ? "screening" : "screenings"} total
-            </p>
+            <div className="patient__footer">
+              <p className="patient__count mono-meta">
+                Showing {firstIndex + 1}–{firstIndex + pageRows.length} of{" "}
+                {allScreenings.length}{" "}
+                {allScreenings.length === 1 ? "screening" : "screenings"}
+              </p>
+              <Pagination
+                page={currentPage}
+                pageCount={pageCount}
+                onPageChange={setPage}
+                label="Screening pages"
+              />
+            </div>
           </>
         ) : (
           <p className="body-md">No screenings for this patient yet.</p>

@@ -4,6 +4,12 @@
   gap: var(--space-5);
 }
 
+.patient .page-header {
+  margin-top: var(--space-6);
+  margin-bottom: 0;
+  padding-bottom: var(--space-2);
+}
+
 .patient__top {
   display: flex;
   align-items: center;
@@ -23,17 +29,27 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-
-.patient__section-hint {
-  color: var(--text-secondary);
+  margin-top: var(--space-5);
 }
 
 .patient__eyes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-5);
-  align-items: start;
+}
+
+.patient__eyes > .card {
+  display: flex;
+  flex-direction: column;
+}
+
+.patient__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
 }
 
 .patient__count {
