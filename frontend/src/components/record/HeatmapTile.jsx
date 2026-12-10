@@ -1,6 +1,7 @@
+import ResultChip from "../ResultChip.jsx";
 import "../../styles/record/heatmap-tile.css";
 
-function HeatmapTile({ title, description, result, resultLabel, imageUrl }) {
+function HeatmapTile({ title, description, result, imageUrl }) {
   return (
     <div className="heatmap-tile">
       {imageUrl ? (
@@ -14,13 +15,9 @@ function HeatmapTile({ title, description, result, resultLabel, imageUrl }) {
       )}
 
       <div className="heatmap-tile__text">
-        <h3 className="body-semibold">{title}</h3>
-        <p className="heatmap-tile__description mono-meta">{description}</p>
-        <p
-          className={`heatmap-tile__result heatmap-tile__result--${result} mono-meta`}
-        >
-          Result: {resultLabel}
-        </p>
+        <h3 className="heatmap-tile__title body-semibold">{title}</h3>
+        <p className="heatmap-tile__description body-rg">{description}</p>
+        <ResultChip result={result} />
       </div>
     </div>
   );
