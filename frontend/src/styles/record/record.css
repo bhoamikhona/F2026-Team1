@@ -6,8 +6,19 @@
 
 .record .page-header {
   margin-top: var(--space-6);
-  margin-bottom: var(--space-2);
+  margin-bottom: 0;
   padding-bottom: var(--space-2);
+}
+
+.record__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.record__id {
+  color: var(--accent);
 }
 
 .record__quality {
@@ -20,22 +31,31 @@
   border-radius: var(--radius-md);
 }
 
+.record__quality-icon--passed {
+  color: var(--success);
+}
+
+.record__quality-icon--failed {
+  color: var(--danger);
+}
+
 .record__conditions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-5);
-  align-items: start;
 }
 
-.record__section-hint {
-  color: var(--text-secondary);
-  margin-bottom: var(--space-4);
+.record__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-5);
 }
 
 .record__heatmaps {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 @media (max-width: 64em) {
