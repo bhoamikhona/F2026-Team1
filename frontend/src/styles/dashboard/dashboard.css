@@ -103,18 +103,16 @@
   gap: var(--space-3);
 }
 
-.dashboard__stat-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-}
-
 .dashboard__stat-icon {
   display: grid;
   place-items: center;
-  width: 3.2rem;
-  height: 3.2rem;
-  border-radius: var(--radius-pill);
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: var(--radius-md);
+}
+
+.dashboard__stat .card__header {
+  margin-bottom: 0;
 }
 
 .dashboard__stat-row {
@@ -122,18 +120,6 @@
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
-}
-
-.dashboard__ticks {
-  display: flex;
-  gap: 0.3rem;
-  height: 1.2rem;
-}
-
-.dashboard__ticks span {
-  flex: 1;
-  border-radius: 0.1rem;
-  background-color: var(--border-default);
 }
 
 .dashboard__stat--no_concern {
@@ -153,13 +139,13 @@
   background: color-mix(in srgb, var(--tone) 15%, transparent);
 }
 
+.dashboard__stat-value {
+  font: 600 2.4rem/3.2rem var(--font-sans);
+}
+
 .dashboard__stat-value,
 .dashboard__stat-share {
   color: var(--tone);
-}
-
-.dashboard__ticks .dashboard__tick--on {
-  background-color: var(--tone);
 }
 
 .dashboard__patient {
