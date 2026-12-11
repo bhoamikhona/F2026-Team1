@@ -15,6 +15,8 @@ import NewPatient from "./pages/NewPatient.jsx";
 import Patient from "./pages/Patient.jsx";
 import StyleReference from "./pages/StyleReference.jsx";
 import RequireAuth from "./components/auth/RequireAuth.jsx";
+import LoadingScreen from "./components/LoadingScreen.jsx";
+import useAuth from "./hooks/useAuth.js";
 
 function AppLayout() {
   return (
@@ -27,6 +29,17 @@ function AppLayout() {
 }
 
 function App() {
+  const { isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <LoadingScreen
+        title="Starting DUAL"
+        message="Waking up the server. This can take up to a minute after a quiet period."
+      />
+    );
+  }
+
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
