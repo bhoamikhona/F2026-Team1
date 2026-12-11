@@ -1,88 +1,32 @@
-.screening-form__title {
-  padding-bottom: var(--space-3);
-  margin-bottom: var(--space-5);
-  border-bottom: 0.1rem solid var(--border-default);
-}
-
-.screening-form {
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
-}
-
-.screening-form__step {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.screening-form__step-head {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  text-align: center;
+  background-color: var(--bg-canvas);
 }
 
-.screening-form__step .dropdown {
+.loading-screen .loader {
+  padding: 0;
+}
+
+.loading-screen__text {
   display: flex;
-  width: 100%;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 40rem;
 }
 
-.screening-form__step .dropdown__trigger {
-  flex: 1;
-  width: 100%;
+.loading-screen__title {
+  font: 600 1.6rem/2.4rem var(--font-sans);
 }
 
-.screening-form__step .dropdown__menu {
-  width: 100%;
-  max-width: none;
-  max-height: 32rem;
-  overflow-y: auto;
-}
-
-.screening-form__hint {
+.loading-screen__message {
   color: var(--text-secondary);
-}
-
-.screening-form__step--error .dropdown__trigger,
-.screening-form__step--error .dropdown__trigger:hover {
-  border-color: var(--danger);
-}
-
-.screening-form__step .alert {
-  margin-top: var(--space-2);
-}
-
-.screening-form .btn-primary[aria-busy="true"] {
-  --button-loader-primary: color-mix(in srgb, var(--accent) 55%, #fff);
-  --button-loader-secondary: color-mix(in srgb, var(--accent) 70%, #000);
-  background: var(--accent);
-  color: var(--bg-canvas);
-  border: 0;
-  cursor: progress;
-}
-
-.screening-form__spinner {
-  display: grid;
-  place-items: center;
-  width: 4rem;
-  height: 2.4rem;
-}
-
-.screening-form__spinner svg {
-  flex-shrink: 0;
-  transform: scale(0.55);
-}
-
-.screening-form__spinner circle {
-  animation: button-loader-shade 1.2s ease-in-out infinite alternate;
-}
-
-@keyframes button-loader-shade {
-  from {
-    fill: var(--button-loader-primary);
-  }
-
-  to {
-    fill: var(--button-loader-secondary);
-  }
 }

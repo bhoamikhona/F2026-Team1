@@ -30,10 +30,12 @@ function TableCell({ column, row, href }) {
       );
     case "person":
       return (
-        <>
-          <span className="table-cell__id mono-meta">{row[column.idKey]}</span>{" "}
-          <span className="table-cell__name body-semibold">{value}</span>
-        </>
+        <span className="table-cell__person">
+          <span className="table-cell__id mono-meta">{row[column.idKey]}</span>
+          <span className="table-cell__name body-semibold" title={value}>
+            {value}
+          </span>
+        </span>
       );
     case "result":
       return value ? (
