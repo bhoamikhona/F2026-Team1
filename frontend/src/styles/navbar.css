@@ -42,13 +42,19 @@
 }
 
 .nav__logo-img-container {
-  width: 3.2rem;
-  height: 3.2rem;
+  width: 3.6rem;
+  height: 3.6rem;
 }
 
 .nav__logo-img {
   width: 100%;
   height: 100%;
+  object-fit: contain;
+}
+
+[data-theme="dark"] .nav__logo-img--light,
+[data-theme="light"] .nav__logo-img--dark {
+  display: none;
 }
 
 .nav__logo-text--primary {

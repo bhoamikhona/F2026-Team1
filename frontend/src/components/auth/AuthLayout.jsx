@@ -1,6 +1,7 @@
 import Card from "../Card.jsx";
 import ThemeToggle from "../ThemeToggle.jsx";
-import logo from "../../assets/images/logo.png";
+import logoDark from "../../assets/images/logo-dark.png";
+import logoLight from "../../assets/images/logo-light.png";
 import "../../styles/auth/auth-layout.css";
 
 function AuthLayout({ title, subtitle, footer, children }) {
@@ -12,7 +13,8 @@ function AuthLayout({ title, subtitle, footer, children }) {
 
       <div className="auth__panel">
         <div className="auth__brand">
-          <img src={logo} alt="" className="auth__logo" />
+          <img src={logoLight} alt="" className="auth__logo auth__logo--dark" />
+          <img src={logoDark} alt="" className="auth__logo auth__logo--light" />
           <div>
             <p className="auth__wordmark logo-wordmark">DUAL</p>
             <p className="auth__descriptor logo-descriptor">
