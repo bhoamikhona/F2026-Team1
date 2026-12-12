@@ -30,6 +30,12 @@
 .auth__logo {
   width: 4rem;
   height: 4rem;
+  object-fit: contain;
+}
+
+[data-theme="dark"] .auth__logo--light,
+[data-theme="light"] .auth__logo--dark {
+  display: none;
 }
 
 .auth__wordmark {

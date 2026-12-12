@@ -5,11 +5,31 @@ import PageHeader from "../components/PageHeader.jsx";
 import "../styles/about/about.css";
 
 const DATASETS = [
-  "ODIR-5K",
-  "ORIGA",
-  "DRISHTI-GS",
-  "ACRIMA",
-  "retina_dataset_2016",
+  {
+    name: "ODIR-5K",
+    source: "Li et al., 2021",
+    url: "https://doi.org/10.1007/978-3-030-71058-3_11",
+  },
+  {
+    name: "ORIGA",
+    source: "Zhang et al., 2010",
+    url: "https://doi.org/10.1109/IEMBS.2010.5626137",
+  },
+  {
+    name: "DRISHTI-GS",
+    source: "Sivaswamy et al., 2014",
+    url: "https://doi.org/10.1109/ISBI.2014.6867807",
+  },
+  {
+    name: "ACRIMA",
+    source: "Diaz-Pinto et al., 2019",
+    url: "https://doi.org/10.1186/s12938-019-0649-y",
+  },
+  {
+    name: "retina_dataset_2016",
+    source: "GitHub repository, 2016",
+    url: "https://github.com/yiweichen04/retina_dataset",
+  },
 ];
 
 function About() {
@@ -58,7 +78,12 @@ function About() {
             <p className="about__text">
               Trained only on ODIR-5K. Tested on photos it never saw: glaucoma
               on ORIGA, DRISHTI-GS and ACRIMA; cataract and glaucoma on
-              retina_dataset_2016. Results: pending.
+              retina_dataset_2016. Results (AUROC, where 1.0 is perfect and 0.5
+              is chance): on held-out ODIR-5K photos, 0.995 for cataract and
+              0.921 for glaucoma. On the outside sets it was lower: cataract
+              0.909 on retina_dataset_2016; glaucoma 0.869 on DRISHTI-GS, 0.766
+              on ORIGA and 0.760 on retina_dataset_2016. On ACRIMA, whose photos
+              are tight crops of the optic disc, it was near chance (0.510).
             </p>
           </Card>
 
@@ -85,10 +110,17 @@ function About() {
 
           <Card className="about__card" title="05 / Dataset credits">
             <ul className="about__datasets">
-              {DATASETS.map((name) => (
-                <li key={name} className="about__dataset">
-                  <span className="mono-reference">{name}</span>
-                  <span className="mono-meta">[citation]</span>
+              {DATASETS.map((dataset) => (
+                <li key={dataset.name} className="about__dataset">
+                  <span className="mono-reference">{dataset.name}</span>
+                  <a
+                    href={dataset.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="about__source caption-rg"
+                  >
+                    {dataset.source}
+                  </a>
                 </li>
               ))}
             </ul>

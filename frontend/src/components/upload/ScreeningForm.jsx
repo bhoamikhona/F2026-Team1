@@ -1,4 +1,5 @@
 import { BarChart3 } from "lucide-react";
+import { ThreeDots } from "react-loader-spinner";
 import Alert from "../Alert.jsx";
 import Button from "../Button.jsx";
 import Card from "../Card.jsx";
@@ -22,11 +23,6 @@ const ALERTS = {
     title: "This doesn't look like a fundus photo",
     text: (eye) =>
       `Upload a full fundus photo of the ${eye} eye, straight from the camera.`,
-  },
-  cropped: {
-    title: "This photo is a close-up, not a full fundus photo",
-    text: (eye) =>
-      `Upload the full photo of the ${eye} eye straight from the camera, with the dark border around the retina.`,
   },
   unreadable: {
     title: "This file can't be opened as a photo",
@@ -134,11 +130,22 @@ function ScreeningForm({
 
         <Button
           type="submit"
-          icon={BarChart3}
+          icon={isSubmitting ? undefined : BarChart3}
           fullWidth
           disabled={isSubmitting}
+          aria-busy={isSubmitting}
         >
-          Start screening
+          {isSubmitting ? (
+            <ThreeDots
+              height="20"
+              width="40"
+              radius="4"
+              color="currentColor"
+              ariaLabel="Screening in progress"
+            />
+          ) : (
+            "Start screening"
+          )}
         </Button>
       </form>
     </Card>

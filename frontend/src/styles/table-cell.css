@@ -14,11 +14,22 @@
   outline-offset: -0.2rem;
 }
 
+.table-cell__person {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 .table-cell__id {
+  flex-shrink: 0;
   color: var(--text-secondary);
 }
 
 .table-cell__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--accent);
 }
 

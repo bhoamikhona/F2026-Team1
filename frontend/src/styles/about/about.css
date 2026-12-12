@@ -47,8 +47,24 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--space-4);
   padding-block: var(--space-3);
   border-bottom: 0.1rem solid var(--border-default);
+}
+
+.about__source {
+  color: var(--accent);
+  text-align: right;
+  text-decoration: none;
+}
+
+.about__source:hover {
+  text-decoration: underline;
+}
+
+.about__source:focus-visible {
+  outline: 0.2rem solid var(--accent);
+  outline-offset: 0.2rem;
 }
 
 .about__dataset:last-child {

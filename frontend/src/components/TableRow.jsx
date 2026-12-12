@@ -5,6 +5,7 @@ function getCellClass(column) {
   let className = "table-row__cell body-md";
   if (column.align === "end") className += " table-row__cell--end";
   if (column.hidden) className += " table-row__cell--unlabeled";
+  if (column.hideBelow) className += ` table__col--hide-${column.hideBelow}`;
   return className;
 }
 

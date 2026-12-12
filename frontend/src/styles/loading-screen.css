@@ -1,0 +1,32 @@
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  text-align: center;
+  background-color: var(--bg-canvas);
+}
+
+.loading-screen .loader {
+  padding: 0;
+}
+
+.loading-screen__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 40rem;
+}
+
+.loading-screen__title {
+  font: 600 1.6rem/2.4rem var(--font-sans);
+}
+
+.loading-screen__message {
+  color: var(--text-secondary);
+}
