@@ -62,6 +62,11 @@ classDiagram
     <<built script>>
     +check(photo) status, reason
   }
+  class eye_view_check {
+    <<built script>>
+    +border_corners(img)
+    +check(photo) status, cropped
+  }
   class Calibrator {
     <<built>>
     +fit_platt_scaling(logits, labels) scale, offset
@@ -99,6 +104,12 @@ classDiagram
     <<built script>>
     +paired_result() shared minus single-disease AUROC
   }
+  class investigate_acrima {
+    <<built scripts>>
+    +size: within_label_spearman() image width vs score
+    +scale: half_scale(), paired_auc_interval()
+    +scale_seeds: build_model(kind, seed) 3 seeds
+  }
   class GlaucomaGradCAM {
     <<built>>
     +generate(image_tensor) heatmap
@@ -123,8 +134,24 @@ classDiagram
     <<built script>>
     +build_media_opacity_predictions() 63 held-out eyes
   }
+  class OnnxScreening {
+    <<built, live app>>
+    +session dual_seed42.onnx
+    +screen(image) predictions, heatmaps
+  }
+  class onnx_calibration {
+    <<built>>
+    +load_frozen_settings()
+    +verify_checkpoint(path, sha256)
+    +calibrate_logit(raw_logit, settings)
+    +classify_probability(probability, settings)
+  }
+  class validate_onnx {
+    <<built script>>
+    +script: ONNX vs frozen validation scores, 1,024 photos
+  }
   class mock_model {
-    <<mock>>
+    <<mock, local and tests only>>
     +predict(image) raw scores
     +calibrate(condition, raw_score)
     +heatmap(image, condition)
@@ -166,6 +193,9 @@ classDiagram
   evaluate_external --> external_metrics
   compute_task17_paired_differences ..> compute_internal_auc_ci : internal predictions
   compute_task17_paired_differences ..> evaluate_external : external predictions
+  investigate_acrima ..> evaluate_external : frozen ACRIMA predictions
+  investigate_acrima --> DualNet
+  investigate_acrima --> GlaucomaNet
   GlaucomaGradCAM ..> DualNet : hooks layers, seed 42
   CataractGradCAM ..> DualNet : hooks layers, seed 42
   evaluate_glaucoma_optic_disc_hits ..> GlaucomaGradCAM : reads heatmaps
@@ -174,9 +204,13 @@ classDiagram
   evaluate_media_opacity_holdout --> DualNet
   evaluate_media_opacity_holdout --> FundusDataset
   evaluate_media_opacity_holdout ..> Calibrator : frozen settings
+  OnnxScreening ..> DualNet : exported seed 42, with Grad-CAM maps
+  OnnxScreening --> onnx_calibration
+  onnx_calibration ..> Calibrator : frozen settings
+  validate_onnx --> OnnxScreening
+  validate_onnx ..> preprocess_images : preprocess_image
   ScreeningAPI --> quality_check
+  ScreeningAPI --> eye_view_check
   ScreeningAPI ..> preprocess_images : crop_fundus
-  ScreeningAPI --> mock_model : until the real model (Sprint 3)
-  mock_model ..> Calibrator : replaced by
-  mock_model ..> GlaucomaGradCAM : replaced by
-  mock_model ..> CataractGradCAM : replaced by
+  ScreeningAPI --> OnnxScreening : DUAL_MODEL_MODE=onnx
+  ScreeningAPI --> mock_model : DUAL_MODEL_MODE=mock
