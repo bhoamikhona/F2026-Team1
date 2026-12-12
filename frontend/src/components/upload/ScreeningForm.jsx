@@ -24,6 +24,11 @@ const ALERTS = {
     text: (eye) =>
       `Upload a full fundus photo of the ${eye} eye, straight from the camera.`,
   },
+  cropped: {
+    title: "This photo is a close-up, not a full fundus photo",
+    text: (eye) =>
+      `Upload the full photo of the ${eye} eye straight from the camera, with the dark border around the retina.`,
+  },
   unreadable: {
     title: "This file can't be opened as a photo",
     text: (eye) =>

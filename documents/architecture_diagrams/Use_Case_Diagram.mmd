@@ -1,0 +1,33 @@
+flowchart LR
+  U(["Clinician"])
+  subgraph SYS["DUAL screening app"]
+    direction TB
+    UC1(["Sign in / sign out"])
+    UC2(["Register a patient"])
+    UC3(["Search patients and<br/>view a patient profile"])
+    UC4(["Upload a fundus photo<br/>for one eye"])
+    UC7(["Discard a photo<br/>before screening"])
+    UC8(["Screen the photo"])
+    UC10(["View screening history"])
+    UC11(["View dashboard summary"])
+    UC12(["Download screening PDF"])
+    UC13(["Download patient PDF"])
+    UC5(["Quality and close-up check"])
+    UC6(["See why a photo was refused<br/>and upload another"])
+    UC9(["View results: overall result,<br/>one chip per condition, heatmaps"])
+  end
+  M["ONNX model, seed 42<br/>on Google Cloud Run"]
+  U --- UC1
+  U --- UC2
+  U --- UC3
+  U --- UC4
+  U --- UC7
+  U --- UC8
+  U --- UC10
+  U --- UC11
+  U --- UC12
+  U --- UC13
+  UC4 -. "include" .-> UC5
+  UC6 -. "extend: photo failed" .-> UC4
+  UC8 -. "include" .-> UC9
+  UC8 --- M
