@@ -28,7 +28,12 @@ const RECENT_SCREENINGS = 3;
 const RECENT_PATIENTS = 3;
 
 const RECENT_COLUMNS = [
-  { key: "date", label: "Date", width: "minmax(0, 0.8fr)" },
+  {
+    key: "date",
+    label: "Date",
+    width: "minmax(0, 0.8fr)",
+    hideBelow: "md",
+  },
   { key: "id", label: "Screening", width: "minmax(0, 1fr)", type: "link" },
   {
     key: "patient_name",
@@ -43,6 +48,7 @@ const RECENT_COLUMNS = [
     width: "minmax(0, 0.6fr)",
     type: "chip",
     labels: { right: "OD", left: "OS" },
+    hideBelow: "sm",
   },
   {
     key: "overall_result",
@@ -62,8 +68,13 @@ const RECENT_COLUMNS = [
 
 const PATIENT_COLUMNS = [
   { key: "name", label: "Name", width: "minmax(0, 2.2fr)" },
-  { key: "gender", label: "Gender", width: "minmax(0, 0.9fr)" },
-  { key: "age", label: "Age", width: "minmax(0, 0.6fr)" },
+  {
+    key: "gender",
+    label: "Gender",
+    width: "minmax(0, 0.9fr)",
+    hideBelow: "md",
+  },
+  { key: "age", label: "Age", width: "minmax(0, 0.6fr)", hideBelow: "sm" },
   {
     key: "overall",
     label: "Overall",
