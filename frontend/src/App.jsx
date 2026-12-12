@@ -13,7 +13,6 @@ import Record from "./pages/Record.jsx";
 import Patients from "./pages/Patients.jsx";
 import NewPatient from "./pages/NewPatient.jsx";
 import Patient from "./pages/Patient.jsx";
-import StyleReference from "./pages/StyleReference.jsx";
 import RequireAuth from "./components/auth/RequireAuth.jsx";
 import LoadingScreen from "./components/LoadingScreen.jsx";
 import useAuth from "./hooks/useAuth.js";
@@ -49,7 +48,6 @@ function App() {
       <Route element={<AppLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
-        <Route path="/style" element={<StyleReference />} />
 
         <Route element={<RequireAuth />}>
           <Route path="/dashboard" element={<Dashboard />} />
