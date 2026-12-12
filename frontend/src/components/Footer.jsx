@@ -9,7 +9,7 @@ const DISCLAIMER =
 const TEAM_URL = "https://github.com/htmw/F2026-EyeQ/wiki";
 
 const TEAM = [
-  { name: "Bhoami K Khona", url: "https://github.com/bhoamikhona" },
+  { name: "Bhoami Khona", url: "https://github.com/bhoamikhona" },
   { name: "Negar Kamvij", url: "https://github.com/Negarkamvij" },
   { name: "Anel Bazarbayeva", url: "https://github.com/anelbazarbayeva95" },
   { name: "Shridhi Patel", url: "https://github.com/shridhi15" },
