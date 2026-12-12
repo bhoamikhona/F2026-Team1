@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://dual-eyeq-backend.onrender.com/:path*"
+      "destination": "https://eyeq-backend-138339220996.us-west1.run.app/:path*"
     },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
