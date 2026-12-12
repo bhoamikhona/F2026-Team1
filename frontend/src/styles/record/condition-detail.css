@@ -1,23 +1,40 @@
 .condition-detail {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 0.1rem solid var(--border-default);
 }
 
 .condition-detail__stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 0.1rem solid var(--border-default);
 }
 
-.condition-detail__tile {
+.condition-detail__stat {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  background-color: var(--bg-subtle);
-  border: 0.1rem solid var(--border-default);
-  border-radius: var(--radius-md);
+  padding-right: var(--space-5);
+}
+
+.condition-detail__stat + .condition-detail__stat {
+  padding: 0 0 0 var(--space-5);
+  border-left: 0.1rem solid var(--border-default);
+}
+
+.condition-detail__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4) 0;
+  border-bottom: 0.1rem solid var(--border-default);
+}
+
+.condition-detail__section:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .condition-detail__label {
@@ -25,43 +42,64 @@
 }
 
 .condition-detail__value {
-  font: 600 2.8rem/3.6rem var(--font-sans);
+  font: 600 2.4rem/3.2rem var(--font-sans);
 }
 
-.condition-detail__value--no_concern {
-  color: var(--success);
-}
-
-.condition-detail__value--refer {
-  color: var(--danger);
-}
-
-.condition-detail__threshold,
-.condition-detail__difference {
+.condition-detail__row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
 }
 
-.condition-detail__threshold {
+.condition-detail__row--split {
+  padding-top: var(--space-2);
+  border-top: 0.1rem solid var(--border-default);
+}
+
+.condition-detail__reason {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--text-secondary);
 }
 
-.condition-detail__points {
-  color: var(--text-secondary);
+.condition-detail__reason--no_concern svg {
+  color: var(--success);
 }
 
+.condition-detail__reason--refer svg {
+  color: var(--danger);
+}
+
+.condition-detail__reason--uncertain svg {
+  color: var(--warning);
+}
+
+.condition-detail__value--no_concern,
 .condition-detail__points--no_concern {
   color: var(--success);
 }
 
+.condition-detail__value--refer,
 .condition-detail__points--refer {
   color: var(--danger);
+}
+
+.condition-detail__value--uncertain,
+.condition-detail__points--uncertain {
+  color: var(--warning);
 }
 
 @media (max-width: 36em) {
   .condition-detail__stats {
     grid-template-columns: 1fr;
+    gap: var(--space-4);
+  }
+
+  .condition-detail__stat + .condition-detail__stat {
+    padding: var(--space-4) 0 0;
+    border-left: 0;
+    border-top: 0.1rem solid var(--border-default);
   }
 }

@@ -21,11 +21,33 @@ function getAttention(screening) {
     screening.conditions.find((item) => item.result === "uncertain");
 
   if (focus) {
+    const condition = CONDITION_LABELS[focus.condition];
+
+    if (focus.heatmap_url) {
+      return {
+        imageUrl: assetUrl(focus.heatmap_url),
+        eyebrow: "Heatmap (Grad-CAM)",
+        title: `${condition} heatmap`,
+        description: `Shows what influenced the ${condition.toLowerCase()} score, not where disease is.`,
+      };
+    }
+
+    if (screening.image?.url) {
+      return {
+        imageUrl: assetUrl(screening.image.url),
+        eyebrow: "Processed photo",
+        title: `${condition} heatmap unavailable`,
+        description:
+          "No Grad-CAM heatmap is available for this result. The processed fundus photo is shown instead.",
+      };
+    }
+
     return {
-      imageUrl: assetUrl(focus.heatmap_url ?? screening.image?.url),
-      eyebrow: "Heatmap (Grad-CAM)",
-      title: `${CONDITION_LABELS[focus.condition]} heatmap`,
-      description: `Shows what influenced the ${CONDITION_LABELS[focus.condition].toLowerCase()} score, not where disease is.`,
+      imageUrl: null,
+      eyebrow: "No image",
+      title: `${condition} heatmap and photo unavailable`,
+      description:
+        "Neither the Grad-CAM heatmap nor the processed fundus photo is available for this result.",
     };
   }
 

@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  AlertTriangle,
+  CheckCircle2,
   ChevronRight,
-  CircleAlert,
-  CircleCheck,
-  CircleHelp,
+  HelpCircle,
   ImageIcon,
   ScanEye,
   UserPlus,
@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import Card from "../components/Card.jsx";
 import Loader from "../components/Loader.jsx";
+import Meter from "../components/Meter.jsx";
 import PageHeader from "../components/PageHeader.jsx";
 import ResultChip from "../components/ResultChip.jsx";
 import Table from "../components/Table.jsx";
@@ -25,10 +26,14 @@ import "../styles/dashboard/dashboard.css";
 
 const RECENT_SCREENINGS = 3;
 const RECENT_PATIENTS = 3;
-const TICKS = 20;
 
 const RECENT_COLUMNS = [
-  { key: "date", label: "Date", width: "minmax(0, 0.8fr)" },
+  {
+    key: "date",
+    label: "Date",
+    width: "minmax(0, 0.8fr)",
+    hideBelow: "md",
+  },
   { key: "id", label: "Screening", width: "minmax(0, 1fr)", type: "link" },
   {
     key: "patient_name",
@@ -43,6 +48,7 @@ const RECENT_COLUMNS = [
     width: "minmax(0, 0.6fr)",
     type: "chip",
     labels: { right: "OD", left: "OS" },
+    hideBelow: "sm",
   },
   {
     key: "overall_result",
@@ -62,8 +68,13 @@ const RECENT_COLUMNS = [
 
 const PATIENT_COLUMNS = [
   { key: "name", label: "Name", width: "minmax(0, 2.2fr)" },
-  { key: "gender", label: "Gender", width: "minmax(0, 0.9fr)" },
-  { key: "age", label: "Age", width: "minmax(0, 0.6fr)" },
+  {
+    key: "gender",
+    label: "Gender",
+    width: "minmax(0, 0.9fr)",
+    hideBelow: "md",
+  },
+  { key: "age", label: "Age", width: "minmax(0, 0.6fr)", hideBelow: "sm" },
   {
     key: "overall",
     label: "Overall",
@@ -81,9 +92,9 @@ const PATIENT_COLUMNS = [
 ];
 
 const STATS = [
-  { result: "no_concern", label: "No concern", icon: CircleCheck },
-  { result: "refer", label: "Refer", icon: CircleAlert },
-  { result: "uncertain", label: "Uncertain", icon: CircleHelp },
+  { result: "no_concern", label: "No concern", icon: CheckCircle2 },
+  { result: "refer", label: "Refer", icon: AlertTriangle },
+  { result: "uncertain", label: "Uncertain", icon: HelpCircle },
 ];
 
 const QUICK_LINKS = [
@@ -300,7 +311,7 @@ function Dashboard() {
     ).length;
     const share = completed.length ? count / completed.length : 0;
 
-    return { ...stat, count, share, filled: Math.round(share * TICKS) };
+    return { ...stat, count, share };
   });
 
   function renderContent() {
@@ -365,36 +376,25 @@ function Dashboard() {
               key={stat.result}
               className={`dashboard__stat dashboard__stat--${stat.result} card`}
             >
-              <div className="dashboard__stat-head">
+              <header className="card__header">
+                <h2 className="card__title label-mono">{stat.label}</h2>
                 <span className="dashboard__stat-icon">
-                  <stat.icon size={18} aria-hidden="true" />
+                  <stat.icon size={16} aria-hidden="true" />
                 </span>
-                <span className="label-mono dashboard__muted">
-                  {stat.label}
-                </span>
-              </div>
+              </header>
 
               <div className="dashboard__stat-row">
-                <span className="dashboard__stat-value mono-score">
-                  {stat.count}
-                </span>
-                <span className="dashboard__stat-share mono-reference">
+                <span className="dashboard__stat-value">{stat.count}</span>
+                <span className="dashboard__stat-share body-semibold">
                   {Math.round(stat.share * 100)}%
                 </span>
               </div>
 
-              <div
-                className="dashboard__ticks"
-                role="img"
-                aria-label={`${stat.count} of ${completed.length} screenings`}
-              >
-                {Array.from({ length: TICKS }, (_, i) => (
-                  <span
-                    key={i}
-                    className={i < stat.filled ? "dashboard__tick--on" : ""}
-                  ></span>
-                ))}
-              </div>
+              <Meter
+                value={stat.share}
+                result={stat.result}
+                label={`${stat.count} of ${completed.length} screenings`}
+              />
             </div>
           ))}
         </div>

@@ -3,7 +3,8 @@ import { LayoutDashboard, LogOut, UserPlus, Users } from "lucide-react";
 import ThemeToggle from "./ThemeToggle.jsx";
 import Dropdown from "./Dropdown.jsx";
 import "../styles/navbar.css";
-import logo from "../assets/images/logo.png";
+import logoDark from "../assets/images/logo-dark.png";
+import logoLight from "../assets/images/logo-light.png";
 import useAuth from "../hooks/useAuth.js";
 
 function Navbar() {
@@ -31,7 +32,16 @@ function Navbar() {
           <Link className="nav__logo-link" aria-label="DUAL home" to="/">
             <div className="nav__logo-container">
               <div className="nav__logo-img-container">
-                <img src={logo} alt="logo" className="nav__logo-img" />
+                <img
+                  src={logoLight}
+                  alt=""
+                  className="nav__logo-img nav__logo-img--dark"
+                />
+                <img
+                  src={logoDark}
+                  alt=""
+                  className="nav__logo-img nav__logo-img--light"
+                />
               </div>
               <div className="nav__logo-text-container">
                 <p className="nav__logo-text--primary logo-wordmark">DUAL</p>
