@@ -40,9 +40,9 @@ pipeline, so it does not change which test images are scored.
 Settings come from ODIR training photos only: in all 4,807 of them every
 corner is exactly 0 (black) or 255 (white). The limits below leave room for
 JPEG noise and other cameras. The edge limit (50%) sits well below the lowest
-edge share in all 7,000 ODIR photos (62%). Exploratory: the ACRIMA edge shares
-(highest 48%) were already known when this limit was chosen, so ACRIMA is not
-an independent test of it.
+edge share in the 4,807 ODIR training photos (62%; the same holds for all
+7,000). Exploratory: the ACRIMA edge shares (highest 48%) were already known
+when this limit was chosen, so ACRIMA is not an independent test of it.
 """
 import cv2
 import numpy as np
