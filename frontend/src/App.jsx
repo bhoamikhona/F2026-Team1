@@ -18,6 +18,8 @@ import RequireAuth from "./components/auth/RequireAuth.jsx";
 import LoadingScreen from "./components/LoadingScreen.jsx";
 import useAuth from "./hooks/useAuth.js";
 
+import "./styles/global.css";
+
 function AppLayout() {
   return (
     <>
