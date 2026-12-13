@@ -5,22 +5,21 @@
 CS691 Capstone, Pace University, Fall 2026. Team EyeQ.
 
 > **Research prototype, not a medical device.** DUAL helps decide who should
-> see an eye specialist. It does not diagnose. The model in the live app is
-> still a mock, and every patient in the app is made up.
+> see an eye specialist. It does not diagnose. Every patient in the app is
+> made up.
 
 ## Contents
 - [Overview](#overview)
+- [Live demo](#live-demo)
 - [How it works](#how-it-works)
 - [Results](#results)
-- [Live demo](#live-demo)
+- [Limitations](#limitations)
+- [Datasets](#datasets)
+- [Project structure](#project-structure)
 - [Getting started](#getting-started)
 - [Reproducing the results](#reproducing-the-results)
 - [Tests](#tests)
-- [Project structure](#project-structure)
-- [Datasets](#datasets)
-- [Limitations](#limitations)
 - [Team](#team)
-- [Contributing](#contributing)
 - [Glossary](#glossary)
 
 ## Overview
@@ -44,6 +43,22 @@ The app lets clinic staff add a patient, upload a photo for each eye, see the
 result with a heatmap, and export a PDF. Terms are explained in the
 [Glossary](#glossary).
 
+## Live demo
+- App: https://dual-eyeq-frontend.vercel.app/
+- Back end API docs: https://eyeq-backend-138339220996.us-west1.run.app/docs
+
+Sign in on the app's login page with the demo account:
+
+    email: demo.clinician@example.com
+    password: demo
+
+The live app runs the trained shared model (seed 42), exported to ONNX, with the
+frozen calibration settings. The back end runs on Google Cloud Run and the front
+end on Vercel. Each photo is checked at upload (unreadable, too dark, not a fundus
+photo, or a close-up crop) before it can be screened, and each result comes with a
+heatmap. The demo account and all patients are made up, so only add made-up
+patients.
+
 ## How it works
 
 ```mermaid
@@ -58,58 +73,6 @@ flowchart TD
     F --> G
     G --> H[No concern / Refer / Uncertain, refer]
 ```
-
-In the app, the model step is still a mock (see [Live demo](#live-demo)).
-
-### Data
-ODIR-5K is the only training data. The external sets (ORIGA, DRISHTI-GS,
-ACRIMA, retina_dataset_2016) are used for testing only. Calibration, thresholds
-and the uncertain cutoff are fitted on the ODIR validation split only. Sources
-and approvals are under [Datasets](#datasets).
-
-### Splits
-One row per eye in `labels/eye_labels_task7.csv`. Split by patient, 70/15/15,
-so both eyes of a patient are in the same split.
-
-| Split | Eyes | Patients | Cataract | Glaucoma |
-|---|---:|---:|---:|---:|
-| train | 4,807 | 2,437 | 225 | 198 |
-| validation | 1,024 | 522 | 46 | 39 |
-| test | 1,036 | 522 | 40 | 45 |
-
-124 eyes are `holdout` and 9 are `excluded` (see Data decisions).
-
-External labels are in `labels/external/` (one CSV per dataset).
-
-### Data decisions
-- **Media opacity:** all 63 media-opacity eyes are held out of train, validation and test (split = holdout). They are used as the check for the cataract "haze shortcut".
-- **Low image quality:** the 21 low-quality eyes are held out (split = holdout) and used to test the "Uncertain, refer" result.
-- **Suspected glaucoma:** all 44 suspected-glaucoma eyes are held out. This includes 2 eyes that also have cataract (625_left, 1415_right), so they are not used as cataract examples either.
-- **Fellow eyes:** when one eye is held out, the patient's other eye can still be in train, validation or test. For 28 media-opacity patients the other eye is in training, so the haze check is reported twice: on all 63 eyes, and only on eyes whose other eye was not in training.
-
-### Models and checkpoints
-Nine models: cataract-only, glaucoma-only and shared two-head, seeds 42, 43
-and 44, all with the same settings. Checkpoints are not in git; they are in
-GitHub releases. The settings, validation AUROCs, checkpoint hashes and release
-links for all nine runs are in `results/task11/README.md`.
-
-### Calibration and thresholds
-Platt calibration, a decision threshold and an "Uncertain, refer" margin for
-each model, head and seed, fitted on the validation split only. Frozen on
-17 October 2026 in `results/calibration/frozen_settings.json`; the app will use
-the shared model, seed 42. Details: `results/calibration/README.md`.
-
-A score at or above the threshold is Refer, and a score too close to the
-threshold (within the margin, on either side) is "Uncertain, refer". Both are
-referred to a specialist.
-
-### External evaluation
-The [external evaluation protocol](documents/evaluation/external_validation_protocol.md)
-defines the test-only datasets, metrics, confidence intervals and referral reporting
-for SCRUM-44. It was written before external testing, and external testing uses the
-calibration and decision settings frozen on 17 October 2026, unchanged. How to run
-it: [external evaluation runbook](documents/evaluation/external_evaluation_runbook.md).
-The frozen run and its results are in `results/external/frozen_run_20261030/`.
 
 ## Results
 
@@ -145,7 +108,8 @@ calibration and thresholds, nothing refitted. AUROC, mean (SD) over seeds 42,
 | retina_dataset_2016 | Glaucoma | 601 (101) | 0.7521 (0.0453) | 0.7411 (0.0541) |
 
 - Every external result is lower than the internal test, most of all for glaucoma.
-  The full internal vs external comparison is Task 17.
+  Shared vs single-disease comparison, internal and external:
+  `results/task17/ablation_comparison.md`.
 - ACRIMA is near or below chance. Its photos are tight crops of the optic disc,
   not full fundus photos, which may be why the model does not transfer.
 - The calibrated probabilities are too low on every external set, so read the
@@ -159,32 +123,71 @@ Per-seed results with 95% confidence intervals:
 `results/external/frozen_run_20261030/external_results.md`. Notes on the run,
 calibration and what the results show: `external_findings.md` in the same folder.
 
-### Cataract haze check (Task 15)
+### Cataract haze check
 The cataract head referred 54 of the 63 media-opacity eyes, which are graded
 not cataract, and its scores rose when normal photos were blurred. This
 suggests the model may react to haze or image quality, but does not prove it.
 Details: `results/task15/final_haze_safety_assessment.md`.
 
-## Live demo
-- App: https://dual-eyeq-frontend.vercel.app/
-- Back end API docs: https://dual-eyeq-backend.onrender.com/docs
+## Limitations
+- Glaucoma has three external test sets. External cataract testing relies on
+  retina_dataset_2016 alone.
+- ACRIMA photos are tight optic-disc crops, and retina_dataset_2016 has no
+  documented origin or licence, so both are reported in their own rows.
+- Calibration was fitted on ODIR-5K and does not transfer to the external sets.
+- The cataract haze check suggests the model may react to haze or image
+  quality (see Results).
 
-To sign in (temporary, until the in-app login screen is added in Sprint 2):
+## Datasets
+ODIR-5K is the only training data. The external sets (ORIGA, DRISHTI-GS,
+ACRIMA, retina_dataset_2016) are used for testing only. Calibration, thresholds
+and the uncertain cutoff are fitted on the ODIR validation split only.
 
-1. Open the back end API docs. The first load can take up to a minute while
-   the server wakes up.
-2. Open `POST /auth/login`, click Try it out, use the body below, then click Execute:
+| Dataset | Used for | Photos | Source |
+|---|---|---:|---|
+| ODIR-5K | Training, validation, internal test | 7,000 (3,500 patients) | N. Li et al., "A benchmark of ocular disease intelligent recognition: one shot for multi-disease detection," Bench 2020, LNCS, Springer, 2021. |
+| ORIGA | External test (glaucoma) | 650 | Z. Zhang et al., "ORIGA-light: an online retinal fundus image database for glaucoma analysis and research," IEEE EMBC, 2010. |
+| DRISHTI-GS | External test (glaucoma) | 101 | J. Sivaswamy et al., "Drishti-GS: retinal image dataset for optic nerve head (ONH) segmentation," IEEE ISBI, 2014. |
+| ACRIMA | External test (glaucoma) | 705 | A. Diaz-Pinto et al., "CNNs for automatic glaucoma assessment using fundus images: an extensive validation," BioMedical Engineering OnLine 18:29, 2019. |
+| retina_dataset_2016 | External test (cataract and glaucoma) | 601 | GitHub "retina_dataset" (2016). The original repository, sjchoi86/retina_dataset, was removed; fork used: [yiweichen04/retina_dataset](https://github.com/yiweichen04/retina_dataset). No documented origin or licence. |
 
-       {"email": "demo.clinician@example.com", "password": "demo"}
+All datasets are used with Professor Wong's approval for non-commercial
+academic research only (September 2026). He confirmed that keeping the
+datasets in this repo is fine, since the project is not commercial.
 
-3. In the same browser, open the app and use the menu to go to Upload or History.
+## Project structure
 
-Known limitations: reloading any page other than Home shows a 404, the doctor
-name and Sign Out in the top bar are placeholders, and Safari may block the
-sign-in, so use Chrome. The demo account and all patients are made up, and the
-scores come from a mock model (`backend/mock_model.py`: made-up scores,
-heatmaps marked "MOCK" and placeholder thresholds). The trained model and the
-approved calibration settings replace it later.
+    backend/      the API (FastAPI, Supabase PostgreSQL and Storage). The live app runs
+                  the seed-42 ONNX model (onnx_model.py); mock_model.py is only for
+                  local runs and tests
+    data/         the datasets (see Datasets)
+    database/     the database tables (schema.sql) and later changes (migrations/)
+    documents/    course and project files, one folder per kind: architecture_diagrams,
+                  burndown_charts, completed_tasks, evaluation (protocols and the ACRIMA
+                  investigation), onnx (ONNX check report), personas, presentations,
+                  project_description, retrospectives, sprint_planning, team_agreement,
+                  technical_paper, test_cases, user_stories
+    frontend/     the app (React + Vite)
+    labels/       per-eye ODIR labels, the split file and external labels
+    results/      training (task11/), calibration (calibration/), internal test (task13/),
+                  cataract haze checks (task15/), glaucoma heatmap check (task16/),
+                  multi-task ablation (task17/), external test (external/) and the
+                  ACRIMA investigation (acrima_investigation/)
+    scripts/      project code: labels, split, preprocessing, models, training, calibration,
+                  evaluation, the photo checks the app runs at upload, and the ONNX check
+    src/dual/     shared settings (the random seed in config.py)
+    tests/        automatic checks
+
+Files at the top level:
+
+    Dockerfile, .dockerignore, .gcloudignore   how the back end is built and uploaded to Google Cloud Run
+    requirements.txt            packages for the app and its tests
+    requirements-onnx.txt       requirements.txt plus ONNX Runtime, for the live back end
+    requirements-training.txt   extra packages to train and evaluate the models
+    pyproject.toml              makes src/dual installable
+    .env.example                template for the back end settings (copy it to .env)
+    .gitignore, .gitattributes  Git settings
+    .vscode/                    editor settings for building the technical paper
 
 ## Getting started
 
@@ -258,7 +261,7 @@ Supabase project:
 
        python -c "from backend import seed; seed.init()"
 
-   This adds the demo clinician `emily.geller@example.com` (with that
+   This adds the demo clinician `demo.clinician@example.com` (with that
    password), four made-up patients and five screenings, using photos from
    `data/Internal/ODIR-5K/Training Images/`.
 
@@ -310,6 +313,46 @@ type, so results can be reported as a mean over seeds. Every script starts with:
 
 Training scripts call `set_seed(seed)` for each run.
 
+### Splits
+One row per eye in `labels/eye_labels_task7.csv`. Split by patient, 70/15/15,
+so both eyes of a patient are in the same split.
+
+| Split | Eyes | Patients | Cataract | Glaucoma |
+|---|---:|---:|---:|---:|
+| train | 4,807 | 2,437 | 225 | 198 |
+| validation | 1,024 | 522 | 46 | 39 |
+| test | 1,036 | 522 | 40 | 45 |
+
+124 eyes are `holdout` and 9 are `excluded` (see Data decisions).
+
+External labels are in `labels/external/` (one CSV per dataset).
+
+### Data decisions
+- **Media opacity:** all 63 media-opacity eyes are held out of train, validation and test (split = holdout). They are used as the check for the cataract "haze shortcut".
+- **Low image quality:** the 21 low-quality eyes are held out (split = holdout) and used to test the "Uncertain, refer" result.
+- **Suspected glaucoma:** all 44 suspected-glaucoma eyes are held out. This includes 2 eyes that also have cataract (625_left, 1415_right), so they are not used as cataract examples either.
+- **Fellow eyes:** when one eye is held out, the patient's other eye can still be in train, validation or test. For 28 media-opacity patients the other eye is in training, so the haze check is reported twice: on all 63 eyes, and only on eyes whose other eye was not in training.
+
+### Models and checkpoints
+Nine models: cataract-only, glaucoma-only and shared two-head, seeds 42, 43
+and 44, all with the same settings. Checkpoints are not in git; they are in
+GitHub releases. The settings, validation AUROCs, checkpoint hashes and release
+links for all nine runs are in `results/task11/README.md`.
+
+### Calibration and thresholds
+Platt calibration, a decision threshold and an "Uncertain, refer" margin for
+each model, head and seed, fitted on the validation split only. Frozen on
+17 October 2026 in `results/calibration/frozen_settings.json`; the app uses
+the shared model, seed 42. Details: `results/calibration/README.md`.
+
+### External evaluation
+The [external evaluation protocol](documents/evaluation/external_validation_protocol.md)
+defines the test-only datasets, metrics, confidence intervals and referral reporting.
+It was written before external testing, and external testing uses the
+calibration and decision settings frozen on 17 October 2026, unchanged. How to run
+it: [external evaluation runbook](documents/evaluation/external_evaluation_runbook.md).
+The frozen run and its results are in `results/external/frozen_run_20261030/`.
+
 ## Tests
 
     python -m pytest tests
@@ -324,45 +367,6 @@ Each model also has a smoke test in `scripts/` (for example
 `python scripts/test_train_dual_task11.py`), which needs that model's
 checkpoints downloaded.
 
-## Project structure
-
-    backend/      the API (FastAPI, Supabase PostgreSQL and Storage) with the mock model
-    data/         the datasets (see Datasets)
-    database/     the database tables (schema.sql), for setting up a new database
-    documents/    course material, sprint files and the external evaluation protocol
-    frontend/     the app (React + Vite)
-    labels/       per-eye ODIR labels, the split file and external labels
-    notebooks/    exploration
-    results/      training (task11/), calibration (calibration/), internal test (task13/),
-                  cataract haze checks (task15/) and external test (external/)
-    scripts/      project code: labels, split, preprocessing, models, training, calibration, evaluation
-    src/dual/     shared settings (the random seed in config.py)
-    tests/        automatic checks
-
-## Datasets
-
-| Dataset | Used for | Photos | Source |
-|---|---|---:|---|
-| ODIR-5K | Training, validation, internal test | 7,000 (3,500 patients) | N. Li et al., "A benchmark of ocular disease intelligent recognition: one shot for multi-disease detection," Bench 2020, LNCS, Springer, 2021. |
-| ORIGA | External test (glaucoma) | 650 | Z. Zhang et al., "ORIGA-light: an online retinal fundus image database for glaucoma analysis and research," IEEE EMBC, 2010. |
-| DRISHTI-GS | External test (glaucoma) | 101 | J. Sivaswamy et al., "Drishti-GS: retinal image dataset for optic nerve head (ONH) segmentation," IEEE ISBI, 2014. |
-| ACRIMA | External test (glaucoma) | 705 | A. Diaz-Pinto et al., "CNNs for automatic glaucoma assessment using fundus images: an extensive validation," BioMedical Engineering OnLine 18:29, 2019. |
-| retina_dataset_2016 | External test (cataract and glaucoma) | 601 | GitHub "retina_dataset" (2016). The original repository, sjchoi86/retina_dataset, was removed; fork used: [yiweichen04/retina_dataset](https://github.com/yiweichen04/retina_dataset). No documented origin or licence. |
-
-All datasets are used with Professor Wong's approval for non-commercial
-academic research only (September 2026). He confirmed that keeping the
-datasets in this repo is fine, since the project is not commercial.
-
-## Limitations
-- Glaucoma has three external test sets. External cataract testing relies on
-  retina_dataset_2016 alone.
-- ACRIMA photos are tight optic-disc crops, and retina_dataset_2016 has no
-  documented origin or licence, so both are reported in their own rows.
-- Calibration was fitted on ODIR-5K and does not transfer to the external sets.
-- The cataract haze check suggests the model may react to haze or image
-  quality (see Results).
-- The model in the live app is still a mock.
-
 ## Team
 Team EyeQ, CS691 Capstone, Pace University (advisor: Professor Wong).
 
@@ -375,18 +379,6 @@ Team EyeQ, CS691 Capstone, Pace University (advisor: Professor Wong).
 | Krushiben Patel | Data Pipeline, Backend Developer |
 | Ansh Kevadiya | ML Developer, Cataract Lead |
 | Smit Meghapara | ML Developer, Interpretability & Safety |
-
-## Contributing
-For team members:
-- `develop`: everyday work goes here. All new code is reviewed on `develop` first.
-- `main`: the reviewed version. Changes move from `develop` to `main` through a
-  pull request once they are reviewed, as often as needed (not only at the end of a sprint).
-  Never push to `main` directly.
-- Task branches: create from `develop`, name after the task
-  (for example `task-3-verification-script`), open the pull request into `develop`.
-  Do not push to `develop` directly either.
-- When opening a pull request, check the base branch before creating it.
-- Wait for an approving review before merging.
 
 ## Glossary
 - **Fundus photograph**: a colour photo of the back of the eye (retina and optic disc).

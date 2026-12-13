@@ -73,6 +73,25 @@ def test_three_border_corners_pass():
     assert ev.check(png(img)) == ("passed", None)
 
 
+def tight_full_view(h=600, w=600):
+    """A full fundus photo framed tight: the circle sits low and covers the bottom corners."""
+    img = np.zeros((h, w, 3), np.uint8)
+    cv2.circle(img, (w // 2, int(h * 0.9)), int(h * 0.55), (40, 90, 180), -1)
+    return img
+
+
+def test_tight_full_view_passes_by_edge():
+    # outside photo case: only 2 corners are border, but most of the edge is
+    img = tight_full_view()
+    assert ev.border_corners(img) < ev.MIN_BORDER_CORNERS
+    assert ev.border_edge_share(img) >= ev.MIN_BORDER_EDGE
+    assert ev.check(png(img)) == ("passed", None)
+
+
+def test_close_up_edge_share_is_low():
+    assert ev.border_edge_share(close_up()) < ev.MIN_BORDER_EDGE
+
+
 def test_padded_close_up_passes_known_limitation():
     # border check only: a close-up with a black border added passes (see docstring)
     img = cv2.copyMakeBorder(close_up(), 12, 12, 12, 12, cv2.BORDER_CONSTANT, value=0)
