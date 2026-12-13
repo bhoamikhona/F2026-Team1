@@ -47,16 +47,22 @@ result with a heatmap, and export a PDF. Terms are explained in the
 - App: https://dual-eyeq-frontend.vercel.app/
 - Back end API docs: https://eyeq-backend-138339220996.us-west1.run.app/docs
 
-Sign in on the app's login page with the demo account:
+Sign in on the app's login page with one of the made-up demo accounts. The
+password for all three is `demo`.
 
-    email: demo.clinician@example.com
-    password: demo
+| Name | Email |
+|---|---|
+| Dr. Emily Geller | emily.geller@example.com |
+| Dr. Daniel Huntington | daniel.huntington@example.com |
+| Dr. Priya Raman | priya.raman@example.com |
+
+Each account has its own made-up patients.
 
 The live app runs the trained shared model (seed 42), exported to ONNX, with the
 frozen calibration settings. The back end runs on Google Cloud Run and the front
 end on Vercel. Each photo is checked at upload (unreadable, too dark, not a fundus
 photo, or a close-up crop) before it can be screened, and each result comes with a
-heatmap. The demo account and all patients are made up, so only add made-up
+heatmap. The demo accounts and all patients are made up, so only add made-up
 patients.
 
 ## How it works
