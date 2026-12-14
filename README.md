@@ -198,8 +198,8 @@ Files at the top level:
 ## Getting started
 
 ### Requirements
-- Python 3.14. The package versions in `requirements.txt` were pinned on 3.14,
-  and older Python versions may fail to install them.
+- Python 3.13, same as the live server; 3.14 also works. The package versions
+  in `requirements.txt` were pinned on 3.14.
 - Node.js with npm, for the frontend.
 - A Supabase project (PostgreSQL and Storage) for the back end. Team members
   can ask for the shared one.
@@ -212,8 +212,9 @@ Files at the top level:
     source .venv/bin/activate        # Windows: .venv\Scripts\activate
     pip install -r requirements.txt
 
-`requirements.txt` is enough for the app and its tests. To run the model
-pipeline (preprocessing, training, calibration, evaluation), also install:
+`requirements.txt` is enough to run the app. The tests also need pytest, which
+is in `requirements-training.txt`. To run the model pipeline (preprocessing,
+training, calibration, evaluation) or the full test suite, also install:
 
     pip install -r requirements-training.txt
 
@@ -267,9 +268,10 @@ Supabase project:
 
        python -c "from backend import seed; seed.init()"
 
-   This adds the demo clinician `demo.clinician@example.com` (with that
-   password), four made-up patients and five screenings, using photos from
-   `data/Internal/ODIR-5K/Training Images/`.
+   This adds three demo clinicians (all with that password):
+   `demo.clinician@example.com`, `daniel.huntington@example.com` and
+   `priya.raman@example.com`, ten made-up patients and four screenings, using
+   photos from `data/Internal/ODIR-5K/Training Images/`.
 
 ## Reproducing the results
 All datasets are in this repo under `data/`, so everyone has the same paths after cloning:

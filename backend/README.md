@@ -11,7 +11,8 @@ existing API contract.
 
 ## ONNX inference (opt-in)
 
-The existing mock mode is the default, including on Render. To enable the
+Mock mode is the default when you run the API yourself. The Docker image used
+on Cloud Run sets `DUAL_MODEL_MODE=onnx`. To enable the
 real seed-42 ONNX model, first install `requirements-onnx.txt`, copy the approved
 `dual_seed42.onnx` to `backend/model_artifacts/`, and apply
 `database/migrations/003_onnx_model_metadata.sql` to a **separate test database**.
