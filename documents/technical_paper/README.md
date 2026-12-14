@@ -8,7 +8,7 @@ Compile from this directory with:
 latexmk -pdf paper.tex
 ```
 
-For Overleaf, upload the contents of this directory, keep the figures folder, and select `paper.tex` as the main document. The manuscript was transcribed from the team's v0.11 PDF. Its pending notes are preserved. The team revision log is in `version-history.tex`; the final input line in `paper.tex` controls whether it appears in the PDF.
+For Overleaf, upload the contents of this directory, keep the figures folder, and select `paper.tex` as the main document. The manuscript was first transcribed from the team's v0.11 PDF. The team revision log is in `version-history.tex`; the final input line in `paper.tex` controls whether it appears in the PDF.
 
 Use inline math for short expressions such as `\(p\)`. For a numbered formula, insert an `equation` environment in the relevant section, give it a label, and refer to it with `\eqref`. For example, the uncertainty band described in Section VII can be written as:
 
@@ -38,12 +38,12 @@ used by the exporter. A working TeX installation and the LaTeX Workshop extensio
 are also required. After setup, save paper.tex in VS Code to rebuild both copies.
 
 The generated paper.docx has editable text, tables, references and captions.
-Only the three original figures are images. Word and LaTeX can paginate
+Only the four figures are images. Word and LaTeX can paginate
 differently, so inspect the Word copy before submission. Direct Word edits are
 replaced on the next export. The exporter supports the manuscript's peach additions, red replacement markers,
 green replacement text, and yellow pending notes. Formulas are exported as editable
 Word equations. The approved paper keeps the expanded external-results table without review
-shading. Existing yellow pending notes remain. When review annotations are used,
+shading. When review annotations are used,
 the exporter preserves their colours and table-column shading.
 
 After pulling an exporter update, rerun `sh documents/technical_paper/setup_word.sh`
