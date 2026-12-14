@@ -117,13 +117,6 @@ SCREENINGS = [
     ("P-001", "right", "0_right.jpg", 3, None),
     ("P-001", "left", "0_left.jpg", 3, None),
     ("P-002", "right", "1_right.jpg", 1, None),
-    (
-        "P-002",
-        "left",
-        None,
-        1,
-        "Patient could not keep the eye open",
-    ),
 ]
 
 ODIR = (
