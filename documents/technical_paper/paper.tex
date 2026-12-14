@@ -276,13 +276,13 @@ In the application, two upload checks run before the model. The first rejects on
 cannot be screened: files that cannot be opened as images, almost completely black photographs, and
 images in which no round, reddish fundus region is found. The second was added because the model is near chance on the close-up ACRIMA
 photographs (Section VIII-B). It checks for the dark or white camera border that surrounds a full fundus
-photograph: \peachaddition{a photograph passes when at least three of its four corners, or at least
-half of a thin strip along its outer edge, are almost black or almost white.} Close-up crops of the optic disc, such as those in ACRIMA, fail this check, but a close-up
+photograph: a photograph passes when at least three of its four corners, or at least
+half of a thin strip along its outer edge, are almost black or almost white. Close-up crops of the optic disc, such as those in ACRIMA, fail this check, but a close-up
 with a black border added around it passes.
 Photographs that pass both checks are not rejected for being dark, hazy or blurred, because
 haze is often a sign of cataract itself. These photographs are scored and receive ``Uncertain, refer'' when the model is not
-confident. The thresholds of both checks were set on ODIR-5K training photographs\peachaddition{, but the
-edge limit was chosen after the ACRIMA edge values had been seen. Neither} check is part of the
+confident. The thresholds of both checks were set on ODIR-5K training photographs, but the
+edge limit was chosen after the ACRIMA edge values had been seen. Neither check is part of the
 evaluation pipeline, so they do not affect which test images are scored.
 
 
@@ -377,7 +377,7 @@ AUROC of the application model with its 95\% interval and the mean over the thre
 design. Every model performed worse on external photographs than on the internal test split. For the
 application model, the cataract AUROC fell from 0.995 internally to 0.909 on retina\_dataset\_2016,
 and the glaucoma AUROC fell from 0.921 to 0.869 on DRISHTI-GS, 0.766 on ORIGA, 0.760 on
-retina\_dataset\_2016 and 0.510 on ACRIMA. On ACRIMA, AUROC ranged from 0.31 to 0.64 across the six models \peachaddition{(Section VIII-F)}.
+retina\_dataset\_2016 and 0.510 on ACRIMA. On ACRIMA, AUROC ranged from 0.31 to 0.64 across the six models (Section VIII-F).
 
 For the application model, sensitivity also fell below the 90\% floor that every setting had met on
 validation. With uncertain eyes counted as referrals, it referred 73.0\% of the cataract-positive
@@ -432,7 +432,7 @@ between seeds, and the per-seed confidence intervals overlapped widely. At the f
 the two designs made similar trade-offs. The cataract-only models referred 39 or 40 of the 40
 cataract eyes at a specificity of 91.3\% to 92.4\%, compared with 40 of 40 at 91.5\% to 93.8\% for
 the shared model. The glaucoma-only models referred 42 to 44 of the 45 glaucoma eyes at 61.6\% to
-71.5\%, compared with 40 to 44 at 67.3\% to 73.0\% for the shared model. \peachaddition{External differences varied by data set (Section VIII-B), and these results do not show that sharing improves accuracy.} A shared model also means that the application needs only one network instead of two.
+71.5\%, compared with 40 to 44 at 67.3\% to 73.0\% for the shared model. External differences varied by data set (Section VIII-B), and these results do not show that sharing improves accuracy. A shared model also means that the application needs only one network instead of two.
 
 Paired differences, computed with the same 2,000 bootstrap resamples for both designs
 (\path{results/task17/paired_auroc_differences.csv}), support this. Internally, the shared model was
@@ -752,11 +752,11 @@ would show whether the referral load is workable in practice.
 Generative AI assistants were used as support tools during this project, as allowed by the course
 instructor when their use is disclosed. They helped with drafting and editing project documents,
 writing and reviewing parts of the code and tests, checking references and preparing tables and
-figures. \peachaddition{AI tools also generated the initial screen mockups of the application, which the front-end
+figures. AI tools also generated the initial screen mockups of the application, which the front-end
 developer used as references when building the screens in React, and the persona images in the
 project presentations, which show fictitious people. They were also used to check the presentation
 slides and the project wiki against the course requirements and to prepare backlog tables and
-burndown charts from Jira data.} Every AI-assisted
+burndown charts from Jira data. Every AI-assisted
 output was checked and edited by a team member before it was used or submitted. The team made all
 project decisions and is responsible for the code, the documentation and the results it presents.
 Every reported result comes from the team's committed code and result files.
