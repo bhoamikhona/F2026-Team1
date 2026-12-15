@@ -170,7 +170,8 @@ datasets in this repo is fine, since the project is not commercial.
     database/     the database tables (schema.sql) and later changes (migrations/)
     documents/    course and project files, one folder per kind: architecture_diagrams,
                   burndown_charts, completed_tasks, evaluation (protocols and the ACRIMA
-                  investigation), onnx (ONNX check report), personas, presentations,
+                  investigation), manuals (user, deployment and API documentation),
+                  onnx (ONNX check report), personas, presentations,
                   project_description, retrospectives, sprint_planning, team_agreement,
                   technical_paper, test_cases, user_stories
     frontend/     the app (React + Vite)
@@ -238,7 +239,7 @@ heatmaps). It reads these settings from a `.env` file in the repo folder
 
 Ask the team for the values. Never commit `.env` (git ignores it). Your local
 back end uses the same shared database as the live prototype, so sign in with
-the demo account above and only add made-up patients.
+one of the demo accounts above and only add made-up patients.
 
 ### Run the app
 Back end (FastAPI), from the repo folder:
@@ -263,7 +264,7 @@ Supabase project:
 2. In Supabase Storage, create three buckets: `fundus-images`, `processed-images`
    and `heatmaps`.
 3. Put the new project's values in `.env`, and add `DUAL_DEMO_PASSWORD=` with a
-   password for the demo account.
+   password for the demo accounts.
 4. Load the demo data (it only runs when the database has no users yet):
 
        python -c "from backend import seed; seed.init()"

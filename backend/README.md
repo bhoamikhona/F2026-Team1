@@ -5,9 +5,8 @@ The API the frontend calls, built with FastAPI.
 The default model is a stand-in. `mock_model.py` returns made-up scores
 (the same photo always gets the same scores) and heatmaps marked "MOCK".
 Login, patients, uploads, the photo quality check, screenings, history,
-the clinician dashboard and PDF exports are real. When the trained model
-is ready, the model implementation will be replaced while preserving the
-existing API contract.
+the clinician dashboard and PDF exports are real. The live app runs the trained
+seed-42 ONNX model. The mock model is only the default for local runs and tests.
 
 ## ONNX inference (opt-in)
 
