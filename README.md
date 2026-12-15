@@ -264,7 +264,7 @@ Supabase project:
 2. In Supabase Storage, create three buckets: `fundus-images`, `processed-images`
    and `heatmaps`.
 3. Put the new project's values in `.env`, and add `DUAL_DEMO_PASSWORD=` with a
-   password for the demo account.
+   password for the demo accounts.
 4. Load the demo data (it only runs when the database has no users yet):
 
        python -c "from backend import seed; seed.init()"
