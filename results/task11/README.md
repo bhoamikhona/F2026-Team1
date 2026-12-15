@@ -40,9 +40,9 @@ Checkpoints are not in the repo. Download them from the releases into
 checkpoints/task11/cataract/, checkpoints/task11/glaucoma/ and
 checkpoints/task11/shared/.
 
-- Cataract-only: https://github.com/htmw/F2026-Team1/releases/tag/task11-cataract-checkpoints
-- Glaucoma-only: https://github.com/htmw/F2026-Team1/releases/tag/task11-glaucoma-checkpoints
-- Shared two-head: https://github.com/htmw/F2026-Team1/releases/tag/task11-shared-checkpoints
+- Cataract-only: https://github.com/htmw/F2026-EyeQ/releases/tag/task11-cataract-checkpoints
+- Glaucoma-only: https://github.com/htmw/F2026-EyeQ/releases/tag/task11-glaucoma-checkpoints
+- Shared two-head: https://github.com/htmw/F2026-EyeQ/releases/tag/task11-shared-checkpoints
 
 Check a download against the table:
 
