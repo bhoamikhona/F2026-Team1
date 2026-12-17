@@ -173,7 +173,7 @@ datasets in this repo is fine, since the project is not commercial.
                   investigation), manuals (user, deployment and API documentation),
                   onnx (ONNX check report), personas, presentations,
                   project_description, retrospectives, sprint_planning, team_agreement,
-                  technical_paper, test_cases, user_stories
+                  team_photo, technical_paper, test_cases, user_stories
     frontend/     the app (React + Vite)
     labels/       per-eye ODIR labels, the split file and external labels
     results/      training (task11/), calibration (calibration/), internal test (task13/),
@@ -378,6 +378,11 @@ checkpoints downloaded.
 
 ## Team
 Team EyeQ, CS691 Capstone, Pace University (advisor: Professor Wong).
+
+<p align="center">
+  <img src="documents/team_photo/Team_EyeQ.jpg" alt="Team EyeQ group photo in front of the project title slide" width="800"><br>
+  <em>Team EyeQ, CS691 Capstone, Pace University, Fall 2026</em>
+</p>
 
 | Member | Role |
 |---|---|
